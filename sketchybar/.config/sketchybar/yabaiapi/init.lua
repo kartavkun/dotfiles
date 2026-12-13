@@ -42,6 +42,25 @@ function Y.register_events()
     for _, name in ipairs(Y.events.all) do
         s.add("event", name)
     end
+
+    -- Declaring a SketchyBar event does not make yabai emit it.
+    local events = {}
+    for _, name in ipairs(Y.events.for_layout_refresh) do
+        events[#events + 1] = name:gsub("^yabai_", "")
+    end
+    s.exec([[
+        sketchybar_bin=$(command -v sketchybar) || exit 1
+        for event in ]] .. table.concat(events, " ") .. [[; do
+            label="sketchybar_yabai_$event"
+            yabai -m signal --remove "$label" 2>/dev/null
+            yabai -m signal --add label="$label" event="$event" \
+                action="\"$sketchybar_bin\" --trigger yabai_$event" || exit 1
+        done
+    ]], function(_, exit_code)
+        if exit_code and exit_code ~= 0 then
+            print("[yabai] failed to register SketchyBar signals")
+        end
+    end)
 end
 
 return Y

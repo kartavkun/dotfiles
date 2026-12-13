@@ -4,6 +4,8 @@ vim.opt.langmap = {
 	"фисвуапршолдьтщзйкыегмцчня;abcdefghijklmnopqrstuvwxyz",
 }
 
+-- vim.keymap.del("n", "<leader>x")
+
 local map = vim.keymap.set
 
 map("n", "<leader>h", "<C-w>h")

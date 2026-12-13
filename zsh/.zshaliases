@@ -5,9 +5,12 @@ alias zsh-reload='source ~/.zshrc'
 alias nv='nvim'
 alias v='nvim'
 
-# alias doas='sudo'
+if [[ "$OSTYPE" == darwin* ]]; then
+  alias doas='sudo'
+fi
 
 alias clear="clear && printf '\e[3J'"
+alias 'сдуфе'="clear && printf '\e[3J'"
 
 create_swiftui_makefile() {
   SCHEME=${1:-App}
@@ -61,3 +64,94 @@ EOF
   echo "   DEVICE=$DEVICE"
   [[ -n "$DEVICE_ID" ]] && echo "   DEVICE_ID=$DEVICE_ID"
 }
+
+alias blogmount='sshfs bot:/opt/hugo/blog/ ~/blog/ -o reconnect,ServerAliveInterval=15'
+
+alias sleepon='sudo pmset -a disablesleep 0'
+alias sleepoff='sudo pmset -a disablesleep 1'
+
+sitecodex() {
+    if ! curl -fsS --max-time 3 \
+        http://127.0.0.1:14500/healthz > /dev/null 2>&1; then
+
+        ssh -fNT \
+            -o ExitOnForwardFailure=yes \
+            -o ServerAliveInterval=30 \
+            -o ServerAliveCountMax=3 \
+            -L 127.0.0.1:14500:127.0.0.1:4500 \
+            site || return 1
+    fi
+
+    CODEX_REMOTE_TOKEN="$(cat ~/.codex/app-server-token)" \
+        codex --remote ws://127.0.0.1:14500 \
+        --remote-auth-token-env CODEX_REMOTE_TOKEN "$@"
+}
+
+ytwhisper() {
+    local model="$HOME/.local/share/whisper/ggml-large-v3-turbo-q8_0.bin"
+    local vad="$HOME/.local/share/whisper/ggml-silero-v6.2.0.bin"
+    local lang="${2:-auto}"
+    local audio
+
+    if [[ -z "$1" ]]; then
+        echo "Usage: ytwhisper <URL> [language]"
+        return 1
+    fi
+
+    if [[ ! -f "$model" || ! -f "$vad" ]]; then
+        echo "Whisper or VAD model not found"
+        return 1
+    fi
+
+    echo "[1/2] Downloading audio..."
+
+    audio=$(yt-dlp \
+        --no-playlist \
+        --no-simulate \
+        -f bestaudio \
+        -x \
+        --audio-format wav \
+        --postprocessor-args "ExtractAudio+ffmpeg_o:-ar 16000 -ac 1 -c:a pcm_s16le" \
+        -o "%(title)s.%(ext)s" \
+        --print after_move:filepath \
+        -- "$1") || return 1
+
+    if [[ ! -f "$audio" ]]; then
+        echo "Audio file not found"
+        return 1
+    fi
+
+    echo "[2/2] Transcribing with Whisper..."
+    echo "Language: $lang"
+
+    caffeinate -i whisper-cli \
+        -m "$model" \
+        -f "$audio" \
+        -l "$lang" \
+        --vad \
+        -vm "$vad" \
+        -otxt \
+        -of "${audio%.*}" || return 1
+
+    if [[ ! -f "${audio%.*}.txt" ]]; then
+        echo "Transcript not found"
+        return 1
+    fi
+
+    echo ""
+    echo "Done!"
+    echo "Audio: $audio"
+    echo "Text:  ${audio%.*}.txt"
+}
+
+alias fartfetch='fastfetch'
+
+alias cgpt='env \
+  ANTHROPIC_BASE_URL=http://127.0.0.1:18765 \
+  ANTHROPIC_AUTH_TOKEN=unused \
+  ANTHROPIC_MODEL="gpt-6.2-sol[1m]" \
+  ANTHROPIC_SMALL_FAST_MODEL="gpt-6-luna[1m]" \
+  CLAUDE_CODE_AUTO_COMPACT_WINDOW=272000 \
+  CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
+  CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK=1 \
+  claude'

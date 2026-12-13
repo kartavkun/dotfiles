@@ -11,7 +11,7 @@ return {
   transparent = 0x00000000,
 
   bar = {
-    bg     = 0x4a181a22,  -- dark glass, cool tint, translucent
+    bg     = 0xa0181a22,  -- translucent tint, readable without blur
     border = 0x2ab0b8cc,  -- visible glass edge highlight
   },
   popup = {

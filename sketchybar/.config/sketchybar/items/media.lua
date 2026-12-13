@@ -5,11 +5,12 @@ local icons        = require("icons")
 local ARTWORK_PATH = "/tmp/sketchybar_spotify_artwork.jpg"
 
 local SCRIPT       = [[
+if ! /usr/bin/pgrep -qx Spotify; then
+  echo 'stopped|||'
+  exit 0
+fi
 osascript -e '
-tell application "System Events"
-  set spotifyRunning to (name of processes) contains "Spotify"
-end tell
-if spotifyRunning then
+if application "Spotify" is running then
   tell application "Spotify"
     try
       set s to player state as string
@@ -128,8 +129,6 @@ local fwd = Sbar.add("item", {
 
 
 
-local interrupt = 0
-
 -- ============================================================
 -- Mouse events
 -- ============================================================
@@ -152,6 +151,8 @@ media_cover:subscribe("mouse.exited.global", hide_popup)
 -- Refresh
 -- ============================================================
 local last_url = nil
+local last_status
+local refreshing = false
 
 local function set_artwork(url)
     if url == nil or url == "" then return end
@@ -182,18 +183,22 @@ local function set_artwork(url)
 end
 
 local function refresh()
+    if refreshing then return end
+    refreshing = true
     Sbar.exec(SCRIPT, function(raw)
+        refreshing = false
         if not raw then return end
         raw = raw:gsub("%s+$", "")
-
         local state, artist, title, url = raw:match("^(%S+)%|(.-)%|(.-)%|(.*)$")
         if not state then return end
 
         local playing = state == "playing"
+        local status = playing and raw or "stopped|||"
+        if status == last_status then return end
+        last_status = status
 
         Sbar.animate("circ", 45, function()
             media_artist:set({ drawing = playing, label = { string = artist } })
-            local max_len = math.max(#artist, #title)
             media_title:set({ drawing = playing, label = { string = title, align = "right" }})
             media_cover:set({ drawing = playing })
 

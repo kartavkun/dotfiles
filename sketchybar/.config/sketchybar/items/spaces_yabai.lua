@@ -15,6 +15,15 @@ local function name_num(i) return "yabai.ws." .. i .. ".num" end
 local function name_app(i, j) return "yabai.ws." .. i .. ".app." .. j end
 local function name_brk(i) return "yabai.ws." .. i .. ".bracket" end
 
+local function set_active(slot, active)
+    if slot.active == active then return end
+    slot.active = active
+    slot.bracket:set({ background = { drawing = active } })
+    for j in pairs(slot.shown_apps) do
+        slot.apps[j]:set({ background = { image = { scale = active and 1 or 0.80 } } })
+    end
+end
+
 local function make_num(i)
     local item = Sbar.add("space", name_num(i), {
         associated_space = i,
@@ -42,10 +51,7 @@ local function make_num(i)
             item:set({ icon = { highlight = active } })
             local slot = slots[i]
             if slot then
-                slot.bracket:set({ background = { drawing = active } })
-                for j = 1, MAX_APPS do
-                    slot.apps[j]:set({ background = { image = { scale = active and 1 or 0.80 } } })
-                end
+                set_active(slot, active)
             end
         end)
     end)
@@ -62,18 +68,17 @@ local function make_app(i, j)
         background    = {
             drawing = true,
             image   = { scale = 0.80, clip = 0.8 },
+            x_offset = -1,
         },
     })
 end
 
 local function make_bracket(i, members)
     return Sbar.add("bracket", name_brk(i), members, {
-        blur_radius = 12,
         background  = {
             drawing       = false,
             color         = colors.bg05,
             border_color  = colors.bg1,
-            blur_radius   = 32,
             border_width  = 1,
             height        = 32,
             corner_radius = 10,
@@ -91,59 +96,53 @@ local function build_pool()
             members[#members + 1] = apps[j].name
         end
         local bracket = make_bracket(i, members)
-        slots[i] = { num = num, apps = apps, bracket = bracket }
+        slots[i] = { num = num, apps = apps, bracket = bracket, shown_apps = {}, active = false }
     end
 end
 
 local function paint_slot(i, apps, active)
     local slot = slots[i]
     if not slot then return end
+    set_active(slot, active)
     for j = 1, MAX_APPS do
-        local app = apps[j]
+        local app = apps and apps[j]
         local item = slot.apps[j]
-        if app then
-            item:set({
-                drawing    = true,
-                background = {
-                    drawing     = true,
-                    blur_radius = 12,
-                    image       = {
-                        string = "app." .. app,
-                        scale  = active and 1 or 0.80,
-                        clip   = 0.8,
-                    },
-                    x_offset    = -1,
-                },
-            })
-        else
-            item:set({ drawing = false })
+        if slot.shown_apps[j] ~= app then
+            slot.shown_apps[j] = app
+            if app then
+                item:set({
+                    drawing = true,
+                    background = { image = { string = "app." .. app, scale = active and 1 or 0.80 } },
+                })
+            else
+                item:set({ drawing = false })
+            end
         end
     end
 end
 
-local function hide_slot(i)
-    local slot = slots[i]
-    if not slot then return end
-    for j = 1, MAX_APPS do slot.apps[j]:set({ drawing = false }) end
-    slot.bracket:set({ background = { drawing = false } })
-end
+local refreshing = false
+local refresh_pending = false
 
 local function refresh()
+    -- Serialize async queries so an older layout cannot overwrite a newer one.
+    if refreshing then
+        refresh_pending = true
+        return
+    end
+    refreshing = true
     Yabai.query.layout(function(layout, err)
+        refreshing = false
+        if refresh_pending then
+            refresh_pending = false
+            refresh()
+        end
         if err then print("[yabai] " .. tostring(err)); return end
         if not layout then return end
         Sbar.animate("circ", 30, function()
             for i = 1, MAX_WS do
                 local s = layout[i]
-                if s then
-                    paint_slot(i, s.apps, s.has_focus)
-                    local slot = slots[i]
-                    if slot then
-                        slot.bracket:set({ background = { drawing = s.has_focus } })
-                    end
-                else
-                    hide_slot(i)
-                end
+                paint_slot(i, s and s.apps, s and s.has_focus or false)
             end
         end)
     end)
@@ -157,10 +156,23 @@ local watcher = Sbar.add("item", "yabai.watcher", {
 })
 
 local layout_events = { table.unpack(Yabai.events.for_layout_refresh) }
+-- Native events also keep the bar current if yabai's signals are unavailable.
+table.insert(layout_events, "space_windows_change")
+table.insert(layout_events, "front_app_switched")
+table.insert(layout_events, "space_change")
+table.insert(layout_events, "display_change")
 table.insert(layout_events, "system_woke")
 table.insert(layout_events, "forced")
 
-watcher:subscribe(layout_events, function(_) refresh() end)
+local refresh_scheduled = false
+watcher:subscribe(layout_events, function()
+    if refresh_scheduled then return end
+    refresh_scheduled = true
+    Sbar.delay(0.1, function()
+        refresh_scheduled = false
+        refresh()
+    end)
+end)
 
 Sbar.delay(0.5, function()
     build_pool()

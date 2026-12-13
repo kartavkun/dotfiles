@@ -117,10 +117,6 @@ export TERM=xterm-256color
 export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
 # cd $HOME
 
-# быстрые команды для управления zapret
-alias zapret-config='$HOME/zapret-configs/install.sh'
-alias zapret-utils='$HOME/zapret-configs/utils-zapret.sh'
-
 # The next line updates PATH for CLI.
 if [ -f "$HOME/yandex-cloud/path.bash.inc" ]; then source "$HOME/yandex-cloud/path.bash.inc"; fi
 
@@ -128,7 +124,13 @@ if [ -f "$HOME/yandex-cloud/path.bash.inc" ]; then source "$HOME/yandex-cloud/pa
 if [ -f "$HOME/yandex-cloud/completion.zsh.inc" ]; then source "$HOME/yandex-cloud/completion.zsh.inc"; fi
 
 if [[ "$OSTYPE" == linux* ]]; then
+  alias zapret-config='$HOME/zapret-configs/install.sh'
+  alias zapret-utils='$HOME/zapret-configs/utils-zapret.sh'
   export TOSU_OSU_PATH="/mnt/Games/osu!"
+fi
+
+if [[ "$OSTYPE" == darwin* ]] && command -v mise >/dev/null 2>&1; then
+  eval "$(mise activate zsh)"
 fi
 
 if command -v fzf >/dev/null 2>&1; then

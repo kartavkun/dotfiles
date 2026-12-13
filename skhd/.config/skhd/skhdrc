@@ -1,3 +1,10 @@
+.blacklist [
+    "UTM"
+]
+
+# open Kitty
+alt - return : kitty -d /Users/kartavkun/
+
 # focus window
 # alt - left : yabai -m window --focus west
 # alt - up : yabai -m window --focus north
@@ -33,9 +40,6 @@ alt - v : yabai -m window --toggle float
 
 # fullscreen window
 alt - m : yabai -m query --windows --space | jq '.[].id' | xargs -I{} yabai -m window {} --toggle zoom-fullscreen
-
-# open alacritty
-alt - return : kitty
 
 alt - q : yabai -m window $(yabai -m query --windows --window | jq '.id') --close
 

@@ -55,5 +55,10 @@ cmp.setup({
 				async = true,
 			},
 		},
+		per_filetype = {
+			lua = { "lsp", "buffer", "path", "snippets" },
+			markdown = { "snippets", "path" },
+			text = { "buffer", "path" },
+		},
 	},
 })
