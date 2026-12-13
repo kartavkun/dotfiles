@@ -16,7 +16,7 @@ arch_install(){
   sudo pacman -Syu --needed hyprshot hyprpaper waybar imv mpv cliphist rofi-wayland \
       fastfetch neovim tmux kitty discord spotify sunshine zen-browser \
       nemo nemo-fileroller telegram-desktop dunst nerd-fonts nwg-look \
-      pavucontrol pamixer playerctl python-gobject kvantum \
+      pavucontrol pamixer playerctl python-gobject kvantum hyprpolkitagent \
       lua-language-server pyright pylint stylua marksman rust-analyzer rust \
       stow tree uv ollama ffmpeg fzf ripgrep fd thefuck \
       lazygit opencode wget curl zsh paru
