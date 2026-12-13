@@ -1,57 +1,11 @@
 alias lg='lazygit'
 alias zsh-reload='source ~/.zshrc'
 
-# Bob related
-nvim_use() {
-  if [[ -z "$1" ]]; then
-    echo "Usage: bob_use <lazy|pack>" >&2
-    return 1
-  fi
-
-  local version="$1"
-
-  # записывать в файл
-  echo "$version" > ~/.nvim.version
-  echo "Set ~/.nvim.version to $version"
-}
-
-alias nvimuse='nvim_use'
-
-# Neovim related
-nvim() {
-  local version_file="$HOME/.nvim.version"
-  local version
-
-  # читаем версию
-  if [[ -f "$version_file" ]]; then
-    version="$(<"$version_file")"
-  else
-    version="pack"
-  fi
-
-  # выбираем NVIM_APPNAME
-  case "$version" in
-    pack)
-      NVIM_APPNAME="nvim-nightly" command nvim "$@"
-      ;;
-    lazy|"")
-      NVIM_APPNAME="nvim-stable" command nvim "$@"
-      ;;
-    nvim)
-      NVIM_APPNAME="nvim" command nvim "$@"
-      ;;
-    *)
-      echo "Unknown version in ~/.nvim.version: $version" >&2
-      return 1
-      ;;
-  esac
-}
-
-# псевдонимы для удобства
+# Neovim
 alias nv='nvim'
 alias v='nvim'
 
-alias doas='sudo'
+# alias doas='sudo'
 
 alias clear="clear && printf '\e[3J'"
 

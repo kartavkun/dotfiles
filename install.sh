@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
 arch_install(){
   sudo pacman -S --needed git go base-devel
@@ -12,15 +13,15 @@ arch_install(){
     echo -e "[chaotic-aur]\nInclude = /etc/pacman.d/chaotic-mirrorlist" | sudo tee -a /etc/pacman.conf
   fi
 
-  sudo pacman -Sy --confirm --needed hyprshot hyprpaper waybar imv mpv cliphist rofi-wayland \
-      fastfetch bob tmux kitty discord spotify throne-bin zen-browser \
+  sudo pacman -Syu --needed hyprshot hyprpaper waybar imv mpv cliphist rofi-wayland \
+      fastfetch neovim tmux kitty discord spotify sunshine zen-browser \
       nemo nemo-fileroller telegram-desktop dunst nerd-fonts nwg-look \
       pavucontrol pamixer playerctl python-gobject kvantum \
-      lua-language-server pyright pylint stow tree uv ollama ffmpeg \
+      lua-language-server pyright pylint stylua marksman rust-analyzer rust \
+      stow tree uv ollama ffmpeg fzf ripgrep fd thefuck \
       lazygit opencode wget curl zsh paru
 
   install_omz
-  bob install nightly && bob install stable
 }
 
 mac_install(){
@@ -31,7 +32,7 @@ mac_install(){
   fi
 
   BREW_PACKAGES=(
-    tmux kitty lazygit keycastr transmission uv ollama ffmpeg luarocks tree 
+    neovim tmux kitty lazygit keycastr transmission uv ollama ffmpeg luarocks tree
     opencode libpcap go stow node yarn lua-language-server pyright pylint 
     swiftformat swiftlint mermaid-cli yabai skhd sketchybar marksman lua 
     switchaudio-osx obs chromium zen spotify steam discord obsidian 
@@ -56,35 +57,35 @@ install_omz(){
   ZSH_CUSTOM=${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}
   mkdir -p "$ZSH_CUSTOM/plugins"
   
-  [[ ! -d "$ZSH_CUSTOM/plugins/zsh-autosuggestions" ]] && git clone https://github.com/zsh-users/zsh-autosuggestions "$ZSH_CUSTOM/plugins/zsh-autosuggestions"
-  [[ ! -d "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting" ]] && git clone https://github.com/zsh-users/zsh-syntax-highlighting "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting"
-  [[ ! -d "$ZSH_CUSTOM/plugins/fast-syntax-highlighting" ]] && git clone https://github.com/zdharma-continuum/fast-syntax-highlighting.git "$ZSH_CUSTOM/plugins/fast-syntax-highlighting"
+  if [[ ! -d "$ZSH_CUSTOM/plugins/zsh-autosuggestions" ]]; then
+    git clone https://github.com/zsh-users/zsh-autosuggestions "$ZSH_CUSTOM/plugins/zsh-autosuggestions"
+  fi
+  if [[ ! -d "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting" ]]; then
+    git clone https://github.com/zsh-users/zsh-syntax-highlighting "$ZSH_CUSTOM/plugins/zsh-syntax-highlighting"
+  fi
+  if [[ ! -d "$ZSH_CUSTOM/plugins/fast-syntax-highlighting" ]]; then
+    git clone https://github.com/zdharma-continuum/fast-syntax-highlighting.git "$ZSH_CUSTOM/plugins/fast-syntax-highlighting"
+  fi
 }
 
 stow_link(){
-  # Если папка уже есть, просто заходим в неё и пуллим изменения
-  if [ -d "$HOME/.dotfiles" ]; then
-    cd "$HOME/.dotfiles" && git pull
-  else
-    git clone --depth=1 https://github.com/kartavkun/dotfiles ~/.dotfiles
-    cd ~/.dotfiles
+  # Existing checkouts are updated explicitly with Git, preserving local work.
+  if [ ! -d "$HOME/.dotfiles" ]; then
+    git clone https://github.com/kartavkun/dotfiles "$HOME/.dotfiles"
   fi
-
-  APPS=("nvim-nightly" "alacritty" "kitty" "opencode" "tmux" "zsh" "scripts")
-  [[ "$OS" == "Linux" ]] && APPS+=("hypr" "waybar" "rofi" "systemd")
-  [[ "$OS" == "Darwin" ]] && APPS+=("sketchybar" "skhd" "yabai")
-
-  for app in "${APPS[@]}"; do
-    if [ -d "$app" ]; then
-      echo "Stowing $app..."
-      stow -R -v -t "$HOME" "$app"
-    fi
-  done
+  bash "$HOME/.dotfiles/link.sh"
 }
 
 OS="$(uname)"
 case "$OS" in
-  "Linux")  arch_install ;;
+  "Linux")
+    . /etc/os-release
+    case "$ID" in
+      arch) arch_install ;;
+      nixos) echo "Manage packages and services in configuration.nix; linking dotfiles only." ;;
+      *) echo "Unsupported Linux distribution: $ID" >&2; exit 1 ;;
+    esac
+    ;;
   "Darwin") mac_install  ;;
   *) echo "Unknown OS"; exit 1 ;;
 esac

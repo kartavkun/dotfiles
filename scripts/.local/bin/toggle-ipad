@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+monitors="$(hyprctl monitors)"
+
+if grep -q '^Monitor ipad (' <<< "$monitors"; then
+    hyprctl output remove ipad
+else
+    hyprctl output create headless ipad
+fi

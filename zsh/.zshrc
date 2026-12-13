@@ -114,18 +114,26 @@ export TERM=xterm-256color
 #     tmux attach-session -t main 2>/dev/null || tmux new-session -s main
 # fi
 
-export PATH="$HOME/.local/share/bob/nvim-bin:$PATH"
+export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
 # cd $HOME
 
+# быстрые команды для управления zapret
+alias zapret-config='$HOME/zapret-configs/install.sh'
+alias zapret-utils='$HOME/zapret-configs/utils-zapret.sh'
+
 # The next line updates PATH for CLI.
-if [ -f '/Users/kartavkun/yandex-cloud/path.bash.inc' ]; then source '/Users/kartavkun/yandex-cloud/path.bash.inc'; fi
+if [ -f "$HOME/yandex-cloud/path.bash.inc" ]; then source "$HOME/yandex-cloud/path.bash.inc"; fi
 
 # The next line enables shell command completion for yc.
-if [ -f '/Users/kartavkun/yandex-cloud/completion.zsh.inc' ]; then source '/Users/kartavkun/yandex-cloud/completion.zsh.inc'; fi
+if [ -f "$HOME/yandex-cloud/completion.zsh.inc" ]; then source "$HOME/yandex-cloud/completion.zsh.inc"; fi
 
+if [[ "$OSTYPE" == linux* ]]; then
+  export TOSU_OSU_PATH="/mnt/Games/osu!"
+fi
 
-eval $(thefuck --alias)
-
-export PATH="/Users/kartavkun/.local/bin:$PATH"
-
-source <(fzf --zsh)
+if command -v fzf >/dev/null 2>&1; then
+  source <(fzf --zsh)
+fi
+if command -v thefuck >/dev/null 2>&1; then
+  eval "$(thefuck --alias)"
+fi
