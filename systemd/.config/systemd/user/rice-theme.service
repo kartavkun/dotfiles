@@ -1,0 +1,6 @@
+[Unit]
+Description=Apply the scheduled Monokai desktop palette
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/env bash %E/scripts/rice-theme.sh auto

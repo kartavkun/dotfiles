@@ -1,6 +1,10 @@
 alias lg='lazygit'
 alias zsh-reload='source ~/.zshrc'
 
+if [[ -e /etc/NIXOS ]]; then
+  alias nrs='sudo nixos-rebuild switch --flake "path:$HOME/.dotfiles/nixos#$(hostname -s)"'
+fi
+
 # Neovim
 alias nv='nvim'
 alias v='nvim'

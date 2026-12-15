@@ -1,7 +1,7 @@
 local home = os.getenv("HOME")
 
 hl.on("hyprland.start", function()
-    -- Initialize session environment and Polkit
+    -- D-Bus activates the packaged portal services using the session environment.
     hl.exec_cmd(
         "dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP" ..
         " && systemctl --user start hyprpolkitagent.service"
@@ -9,7 +9,8 @@ hl.on("hyprland.start", function()
 
     -- Applications
     for _, cmd in ipairs({
-        "waybar",
+        "quickshell -n",
+        "systemctl --user start rice-theme.timer rice-theme.service",
         "hyprpaper",
         "hyprshot",
         "blueman-applet",
@@ -20,8 +21,6 @@ hl.on("hyprland.start", function()
         "wl-clipboard-history -t",
         "wl-paste --type text --watch cliphist store",
         "wl-paste --type image --watch cliphist store",
-        home .. "/.config/hypr/xdg-portal-hyprland",
-        "/usr/lib/xdg-desktop-portal-hyprland & /usr/lib/xdg-desktop-portal",
         "flclashx",
         "sunshine",
     }) do

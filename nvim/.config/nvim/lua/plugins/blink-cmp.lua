@@ -1,13 +1,11 @@
 vim.pack.add({
 	"https://github.com/saghen/blink.lib",
 	"https://github.com/saghen/blink.cmp",
-	"https://github.com/Huijiro/blink-cmp-supermaven",
 })
 local cmp = require("blink.cmp")
 cmp.build():pwait()
 cmp.setup({
 	fuzzy = { implementation = "prefer_rust_with_warning" },
-	-- fuzzy = { implementation = 'prefer_rust' },
 	signature = { enabled = true },
 	keymap = {
 		preset = "enter",
@@ -47,14 +45,7 @@ cmp.setup({
 
 	-- sources = { default = { "lsp" } },
 	sources = {
-		default = { "lsp", "path", "supermaven", "snippets", "buffer" },
-		providers = {
-			supermaven = {
-				name = "supermaven",
-				module = "blink-cmp-supermaven",
-				async = true,
-			},
-		},
+		default = { "lsp", "path", "snippets", "buffer" },
 		per_filetype = {
 			lua = { "lsp", "buffer", "path", "snippets" },
 			markdown = { "snippets", "path" },

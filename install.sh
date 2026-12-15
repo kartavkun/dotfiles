@@ -13,7 +13,8 @@ arch_install(){
     echo -e "[chaotic-aur]\nInclude = /etc/pacman.d/chaotic-mirrorlist" | sudo tee -a /etc/pacman.conf
   fi
 
-  sudo pacman -Syu --needed hyprshot hyprpaper waybar imv mpv cliphist rofi-wayland \
+  sudo pacman -Syu --needed hyprshot hyprpaper quickshell waybar adw-gtk3 qt5ct qt6ct \
+      xdg-desktop-portal-hyprland xdg-desktop-portal-gtk imv mpv cliphist rofi-wayland \
       fastfetch neovim tmux kitty discord spotify sunshine zen-browser \
       nemo nemo-fileroller telegram-desktop dunst nerd-fonts nwg-look \
       pavucontrol pamixer playerctl python-gobject kvantum hyprpolkitagent \

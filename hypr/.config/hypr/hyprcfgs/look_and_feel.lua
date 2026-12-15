@@ -1,6 +1,7 @@
 hl.config({
     general = { gaps_in = 4, gaps_out = 6, border_size = 2,
-        col = { active_border = { colors = { "rgba(33ccffee)", "rgba(00ff99ee)" }, angle = 45 }, inactive_border = "rgba(595959aa)" },
+        -- Light Sun defaults until Quickshell applies the portal preference.
+        col = { active_border = "rgb(176e5b)", inactive_border = "rgb(d9cbc3)" },
         resize_on_border = false, allow_tearing = false, layout = "dwindle" },
     decoration = { rounding = 10, rounding_power = 2, active_opacity = 1, inactive_opacity = 1,
         shadow = { enabled = true, range = 4, render_power = 3, color = 0xee1a1a1a },

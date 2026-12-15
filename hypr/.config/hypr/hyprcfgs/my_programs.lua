@@ -1,6 +1,6 @@
 return {
     terminal = "kitty",
     file_manager = "nemo",
-    menu = os.getenv("HOME") .. "/.config/rofi/launchers/type-6/launcher.sh",
-    browser = "zen-browser",
+    menu = "qs ipc call launcher toggle",
+    browser = "sh -c 'if command -v zen-browser >/dev/null; then exec zen-browser; else exec zen-beta; fi'",
 }
