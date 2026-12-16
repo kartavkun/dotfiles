@@ -103,6 +103,9 @@ firewall enabled, allow those ports for clients on your local network.
 ## Arch Linux
 ![alt](linux.png)
 
+## macOS
+![macOS desktop demonstration](macos-demo.png)
+
 ## NixOS on MacBook Air
 ![NixOS Hyprland desktop](nixos.png)
 
