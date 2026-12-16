@@ -16,9 +16,16 @@ if [[ "$OSTYPE" == darwin* ]]; then
   alias doas='sudo'
 
   reboot-nixos() {
-    local volume="${1:-${ASAHI_BOOT_VOLUME:-}}"
+    local device="${1:-${ASAHI_BOOT_DEVICE:-/dev/disk2s2}}"
+    local volume
+
+    volume="$(/usr/sbin/diskutil info "$device" | /usr/bin/awk -F: '/Mount Point:/ {sub(/^[[:space:]]+/, "", $2); print $2}')" || return 1
+    if [[ -z "$volume" || "$volume" == "Not mounted" ]]; then
+      /usr/sbin/diskutil mount "$device" || return 1
+      volume="$(/usr/sbin/diskutil info "$device" | /usr/bin/awk -F: '/Mount Point:/ {sub(/^[[:space:]]+/, "", $2); print $2}')" || return 1
+    fi
     if [[ -z "$volume" || ! -d "$volume" ]]; then
-      print -u2 'Usage: reboot-nixos /path/to/mounted/asahi-volume'
+      print -u2 "Could not find the mount point for $device"
       return 1
     fi
 
