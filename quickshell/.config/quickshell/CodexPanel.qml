@@ -67,8 +67,8 @@ PopupWindow {
                     spacing: 12
 
                     Image {
-                        Layout.preferredWidth: 32
-                        Layout.preferredHeight: 32
+                        Layout.preferredWidth: 40
+                        Layout.preferredHeight: 40
                         source: "codex.svg"
                         sourceSize: Qt.size(width, height)
                     }
