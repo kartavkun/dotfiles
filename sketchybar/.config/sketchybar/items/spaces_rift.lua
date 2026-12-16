@@ -61,12 +61,12 @@ local function make_bracket(i, members)
         blur_radius = 12,
         background  = {
             drawing       = true,
-            color         = colors.bg05,
-            border_color  = colors.bg1,
+            color         = colors.accent,
+            border_color  = colors.accent,
             blur_radius = 32,
-            border_width  = 1,
-            height        = 32,
-            corner_radius = 10,
+            border_width  = 0,
+            height        = 28,
+            corner_radius = 6,
         },
     })
 end
@@ -93,7 +93,7 @@ local function paint(ws, slot)
 
     slot.num:set({
         drawing = true,
-        icon    = { color = active and colors.white or colors.grey },
+        icon    = { color = active and colors.background or colors.grey },
     })
 
     for j = 1, MAX_APPS do

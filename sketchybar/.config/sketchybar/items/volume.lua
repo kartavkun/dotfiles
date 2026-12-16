@@ -1,7 +1,8 @@
 local colors = require("colors")
 local icons = require("icons")
+local SLIDER_WIDTH = 140
 
-local volume_slider = Sbar.add("slider", 100, {
+local volume_slider = Sbar.add("slider", "volume.slider", 100, {
   position = "right",
   updates = true,
   label = { drawing = false },
@@ -23,8 +24,15 @@ local volume_slider = Sbar.add("slider", 100, {
   },
 })
 
-local volume_icon = Sbar.add("item", {
+local volume_icon = Sbar.add("item", "volume.icon", {
   position = "right",
+  background = {
+    color = colors.surface,
+    border_color = colors.border,
+    border_width = 1,
+    height = 28,
+    corner_radius = 6,
+  },
   icon = {
         string = icons.volume._100,
         highlight = true,
@@ -38,7 +46,9 @@ local volume_icon = Sbar.add("item", {
     },
   },
   label = {
-        width = 28,
+        width = 82,
+        padding_left = 4,
+        padding_right = 8,
     -- highlight = true,
     -- highlight_color = colors.blue,
     align = "left",
@@ -66,7 +76,7 @@ volume_slider:subscribe("volume_change", function(env)
     icon = icons.volume._10
   end
 
-  volume_icon:set({ label = icon })
+  volume_icon:set({ label = { string = icon .. " " .. math.floor(volume + 0.5) .. "%" } })
   volume_slider:set({ slider = { percentage = volume } })
 end)
 
@@ -80,6 +90,6 @@ volume_icon:subscribe("mouse.clicked", function()
   if tonumber(volume_slider:query().slider.width) > 0 then
     animate_slider_width(0)
   else
-    animate_slider_width(100)
+    animate_slider_width(SLIDER_WIDTH)
   end
 end)

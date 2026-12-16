@@ -31,7 +31,7 @@ local function make_num(i)
             string          = tostring(i),
             font            = { family = settings.font.text_round, style = "Bold", size = 12.0 },
             color           = colors.grey,
-            highlight_color = colors.white,
+            highlight_color = colors.background,
             padding_left    = 4,
             padding_right   = 4,
             y_offset        = 1,
@@ -77,11 +77,11 @@ local function make_bracket(i, members)
     return Sbar.add("bracket", name_brk(i), members, {
         background  = {
             drawing       = false,
-            color         = colors.bg05,
-            border_color  = colors.bg1,
-            border_width  = 1,
-            height        = 32,
-            corner_radius = 10,
+            color         = colors.accent,
+            border_color  = colors.accent,
+            border_width  = 0,
+            height        = 28,
+            corner_radius = 6,
         },
     })
 end
