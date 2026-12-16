@@ -3,6 +3,9 @@ alias zsh-reload='source ~/.zshrc'
 
 if [[ -e /etc/NIXOS ]]; then
   alias nrs='sudo nixos-rebuild switch --flake "path:$HOME/.dotfiles/nixos#$(hostname -s)"'
+  if (( $+commands[asahi-bless] )); then
+    alias reboot-macos='sudo asahi-bless --next --set-boot-macos --yes && sudo systemctl reboot'
+  fi
 fi
 
 # Neovim
@@ -11,6 +14,16 @@ alias v='nvim'
 
 if [[ "$OSTYPE" == darwin* ]]; then
   alias doas='sudo'
+
+  reboot-nixos() {
+    local volume="${1:-${ASAHI_BOOT_VOLUME:-}}"
+    if [[ -z "$volume" || ! -d "$volume" ]]; then
+      print -u2 'Usage: reboot-nixos /path/to/mounted/asahi-volume'
+      return 1
+    fi
+
+    sudo /usr/sbin/bless --mount "$volume" --setBoot --nextonly && sudo /sbin/reboot
+  }
 fi
 
 alias clear="clear && printf '\e[3J'"
