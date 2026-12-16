@@ -103,6 +103,9 @@ firewall enabled, allow those ports for clients on your local network.
 ## Arch Linux
 ![alt](linux.png)
 
+## NixOS on MacBook Air
+![NixOS Hyprland desktop](nixos.png)
+
 ### Dependencies
 - **WM:** Wayland Compositor[Hyprland](https://hyprland.org)
 - **Bar:** [Quickshell](https://quickshell.org)
@@ -141,7 +144,7 @@ SUPER + I - Toggle the virtual iPad display
 
 - **Screenshot binds:**
 ```
-SUPER + CTRL + 1 - Screenshot whole screen
-SUPER + CTRL + 2 - Screenshot a region
-SUPER + CTRL + 3 - Screenshot a window
+ALT + SHIFT + 1 - Screenshot whole screen
+ALT + SHIFT + 2 - Screenshot a region
+ALT + SHIFT + 3 - Screenshot a window
 ```
