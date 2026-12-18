@@ -8,6 +8,8 @@
 
   services.displayManager.ly.enable = true;
   services.gnome.gnome-keyring.enable = true;
+  hardware.bluetooth.enable = true;
+  services.blueman.enable = true;
   security.pam.services.hyprlock = { };
   security.pam.services.ly.enableGnomeKeyring = true;
   security.polkit.enable = true;
@@ -35,6 +37,7 @@
 
   environment.systemPackages = with pkgs; [
     adw-gtk3
+    blueman
     chromium
     cliphist
     hyprpaper
