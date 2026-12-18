@@ -8,10 +8,10 @@ if ! command -v stow >/dev/null 2>&1; then
   exit 1
 fi
 
-APPS=(nvim alacritty kitty opencode tmux zsh scripts)
+APPS=(nvim kitty opencode tmux zsh scripts)
 OS="$(uname -s)"
 case "$OS" in
-  Linux) APPS+=(hypr quickshell waybar rofi) ;;
+  Linux) APPS+=(hypr quickshell) ;;
   Darwin) APPS+=(sketchybar skhd yabai) ;;
   *) echo "Unsupported operating system." >&2; exit 1 ;;
 esac

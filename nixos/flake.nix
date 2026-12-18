@@ -1,6 +1,7 @@
 {
   inputs = {
     nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
+    hypr-screenshot-pkgs.url = "github:NixOS/nixpkgs/5845f98838c97f955775009bea141c8e442b692c";
     flclashx.url = "github:kartavkun/flclashx-nix";
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake";

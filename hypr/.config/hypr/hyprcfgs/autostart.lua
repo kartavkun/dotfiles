@@ -12,7 +12,7 @@ hl.on("hyprland.start", function()
         "quickshell -n",
         "systemctl --user start rice-theme.timer rice-theme.service",
         "hyprpaper",
-        "hyprshot",
+        "hypridle",
         "blueman-applet",
         "dunst",
         "nm-applet",

@@ -19,6 +19,10 @@ ShellRoot {
         theme: appearance
     }
 
+    PowerMenu {
+        theme: appearance
+    }
+
     CodexUsage {
         id: codexUsage
     }

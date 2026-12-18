@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
 
 {
   programs.hyprland.enable = true;
@@ -8,6 +8,7 @@
 
   services.displayManager.ly.enable = true;
   services.gnome.gnome-keyring.enable = true;
+  security.pam.services.hyprlock = { };
   security.pam.services.ly.enableGnomeKeyring = true;
   security.polkit.enable = true;
 
@@ -38,7 +39,10 @@
     cliphist
     hyprpaper
     hyprpolkitagent
-    hyprshot
+    (inputs.hypr-screenshot-pkgs.legacyPackages.${pkgs.system}.callPackage ../packages/hyprscreenshot.nix { })
+    hyprlock
+    hypridle
+    jq
     kitty
     mpv
     nemo
@@ -46,7 +50,6 @@
     pavucontrol
     playerctl
     quickshell
-    rofi
     telegram-desktop
     wl-clipboard
     yt-dlp
