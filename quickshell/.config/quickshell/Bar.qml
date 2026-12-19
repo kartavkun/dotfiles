@@ -19,7 +19,10 @@ PanelWindow {
     required property string keyboardLayout
 
     readonly property var monitor: Hyprland.monitorFor(screen)
-    readonly property var sink: Pipewire.defaultAudioSink
+    readonly property var outputAudio: {
+        const sink = Pipewire.defaultAudioSink;
+        return sink?.ready ? sink.audio : null;
+    }
     readonly property var battery: UPower.displayDevice
     readonly property var workspaceApps: {
         const groups = Array.from({
@@ -248,9 +251,8 @@ PanelWindow {
 
             BarLabel {
                 id: audio
-                visible: (bar.sink?.ready ?? false) && bar.sink.audio !== null
-                text: !visible ? "" : bar.sink.audio.muted ? "󰝟 Muted" : "󰕾 " + Math.round(bar.sink.audio.volume * 100) + "%"
-                color: audioMouse.containsMouse ? bar.theme.accent : bar.theme.foreground
+                text: !bar.outputAudio ? "󰝟 —" : bar.outputAudio.muted ? "󰝟 Muted" : "󰕾 " + Math.round(bar.outputAudio.volume * 100) + "%"
+                color: audioMouse.containsMouse || volumeMenu.visible ? bar.theme.accent : bar.outputAudio ? bar.theme.foreground : bar.theme.muted
 
                 MouseArea {
                     id: audioMouse
@@ -259,16 +261,25 @@ PanelWindow {
                     cursorShape: Qt.PointingHandCursor
                     acceptedButtons: Qt.LeftButton | Qt.MiddleButton
                     onClicked: mouse => {
-                        if (mouse.button === Qt.MiddleButton)
-                            bar.sink.audio.muted = !bar.sink.audio.muted;
-                        else
-                            Quickshell.execDetached(["pavucontrol"]);
+                        if (mouse.button === Qt.LeftButton)
+                            volumeMenu.visible = !volumeMenu.visible;
+                        else if (bar.outputAudio)
+                            bar.outputAudio.muted = !bar.outputAudio.muted;
                     }
                     onWheel: wheel => {
+                        if (!bar.outputAudio || !wheel.angleDelta.y)
+                            return;
                         const step = Math.sign(wheel.angleDelta.y) * 0.05;
-                        const volume = bar.sink.audio.volume;
-                        bar.sink.audio.volume = Math.max(0, Math.min(Math.max(1, volume), volume + step));
+                        const volume = bar.outputAudio.volume;
+                        bar.outputAudio.volume = Math.max(0, Math.min(Math.max(1, volume), volume + step));
                     }
+                }
+
+                VolumeMenu {
+                    id: volumeMenu
+                    trigger: audio
+                    theme: bar.theme
+                    outputAudio: bar.outputAudio
                 }
             }
 

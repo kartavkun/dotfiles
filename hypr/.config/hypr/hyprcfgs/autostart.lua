@@ -14,15 +14,14 @@ hl.on("hyprland.start", function()
         "hyprpaper",
         "hypridle",
         "blueman-applet",
-        "dunst",
         "nm-applet",
         "pamixer",
         home .. "/.config/autostart/libinput-gestures.desktop",
         "wl-clipboard-history -t",
         "wl-paste --type text --watch cliphist store",
         "wl-paste --type image --watch cliphist store",
-        "flclashx",
         "sunshine",
+        "FlClashX",
     }) do
         hl.exec_cmd(cmd)
     end

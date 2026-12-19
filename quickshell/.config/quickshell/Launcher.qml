@@ -146,9 +146,7 @@ PanelWindow {
         const files = query === fileQuery
             ? Search.files(sources.files, query, mode === 2 ? 150 : 18) : [];
         if (mode === 2) return files;
-        const needle = query.toLowerCase();
-        return applications(8).concat(files).sort((a, b) =>
-            Search.rank(needle, a.title) - Search.rank(needle, b.title));
+        return applications(8).concat(files);
     }
 
     readonly property string status: {

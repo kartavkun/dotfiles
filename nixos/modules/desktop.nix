@@ -20,7 +20,6 @@
   };
   services.power-profiles-daemon.enable = true;
   services.upower.enable = true;
-  services.dunst.enable = true;
 
   qt = {
     enable = true;
@@ -42,11 +41,15 @@
     cliphist
     hyprpaper
     hyprpolkitagent
-    (inputs.hypr-screenshot-pkgs.legacyPackages.${pkgs.system}.callPackage ../packages/hyprscreenshot.nix { })
+    (inputs.hypr-screenshot-pkgs.legacyPackages.${pkgs.system}.callPackage
+      ../packages/hyprscreenshot.nix
+      { }
+    )
     hyprlock
     hypridle
     jq
     kitty
+    libnotify
     mpv
     nemo
     pamixer
@@ -56,6 +59,7 @@
     telegram-desktop
     wl-clipboard
     yt-dlp
+    chatgpt
   ];
 
   fonts.packages = with pkgs.nerd-fonts; [

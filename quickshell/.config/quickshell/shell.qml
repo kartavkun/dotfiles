@@ -23,6 +23,10 @@ ShellRoot {
         theme: appearance
     }
 
+    Notifications {
+        theme: appearance
+    }
+
     CodexUsage {
         id: codexUsage
     }

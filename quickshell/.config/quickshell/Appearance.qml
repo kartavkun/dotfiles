@@ -7,6 +7,7 @@ Scope {
     id: appearance
 
     property bool dark: false
+    property bool schemeRead: false
 
     readonly property color background: dark ? "#272822" : "#f8efe7"
     readonly property color surface: dark ? "#3e3d32" : "#ede3da"
@@ -24,14 +25,11 @@ Scope {
         Quickshell.execDetached(["hyprctl", "eval", 'hl.config({ general = { col = { active_border = "rgb(' + active + ')", inactive_border = "rgb(' + inactive + ')" } } })']);
     }
 
-    onDarkChanged: syncWindowBorders()
-    Component.onCompleted: syncWindowBorders()
-
     Connections {
         target: Hyprland
         function onRawEvent(event) {
-            if (event.name === "configreloaded")
-                appearance.syncWindowBorders();
+            if (event.name === "configreloaded" && appearance.schemeRead)
+                Qt.callLater(appearance.syncWindowBorders);
         }
     }
 
@@ -43,8 +41,16 @@ Scope {
         stdout: StdioCollector {
             onStreamFinished: {
                 const scheme = text.trim().match(/\bu ([012])$/);
-                if (scheme)
-                    appearance.dark = scheme[1] === "1";
+                if (!scheme)
+                    return;
+
+                const dark = scheme[1] === "1";
+                if (!appearance.schemeRead || appearance.dark !== dark) {
+                    appearance.dark = dark;
+                    appearance.schemeRead = true;
+                    // Let the palette bindings update before reading the colors.
+                    Qt.callLater(appearance.syncWindowBorders);
+                }
             }
         }
     }

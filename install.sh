@@ -16,7 +16,7 @@ arch_install(){
   sudo pacman -Syu --needed hyprlock hypridle hyprpaper quickshell waybar adw-gtk3 qt5ct qt6ct \
       xdg-desktop-portal-hyprland xdg-desktop-portal-gtk imv mpv cliphist \
       fastfetch neovim tmux kitty discord spotify sunshine zen-browser jq \
-      nemo nemo-fileroller telegram-desktop dunst nerd-fonts nwg-look \
+      nemo nemo-fileroller telegram-desktop libnotify nerd-fonts nwg-look \
       pavucontrol pamixer playerctl python-gobject kvantum hyprpolkitagent \
       lua-language-server pyright pylint stylua marksman rust-analyzer rust \
       stow tree uv ollama ffmpeg fzf ripgrep fd thefuck \

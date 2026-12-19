@@ -61,7 +61,7 @@ PanelWindow {
             spacing: 8
 
             Text {
-                text: "Питание"
+                text: "Power Menu"
                 color: powerMenu.theme.foreground
                 font.pixelSize: 18
                 font.bold: true
@@ -75,7 +75,7 @@ PanelWindow {
                     { label: "Reboot", action: "reboot", critical: true },
                     { label: "Lock", action: "lock", critical: false },
                     { label: "macOS reboot", action: "macos-reboot", critical: false },
-                    { label: "Выйти из Hyprland", action: "logout", critical: true }
+                    { label: "Leave from Hyprland", action: "logout", critical: true }
                 ]
 
                 delegate: Rectangle {
@@ -128,6 +128,31 @@ PanelWindow {
         }
     }
 
+    Process {
+        id: selectMacOS
+        command: ["/run/wrappers/bin/pkexec", "/run/current-system/sw/bin/asahi-bless",
+                  "--next", "--set-boot-macos", "--yes"]
+        stderr: StdioCollector { id: bootError }
+        onExited: (code, status) => {
+            if (status === 0 && code === 0) {
+                rebootToMacOS.running = true;
+            } else if (status !== 0 || code !== 126) { // pkexec returns 126 on cancellation.
+                Quickshell.execDetached(["notify-send", "-u", "critical", "Could not select macOS",
+                                         bootError.text.trim() || "Check polkit and asahi-bless."]);
+            }
+        }
+    }
+
+    Process {
+        id: rebootToMacOS
+        command: ["systemctl", "reboot"]
+        onExited: (code, status) => {
+            if (code !== 0 || status !== 0)
+                Quickshell.execDetached(["notify-send", "-u", "critical", "Reboot failed",
+                                         "macOS is still selected for the next boot."]);
+        }
+    }
+
     function focusButton(index) {
         const count = buttons.count;
         buttons.itemAt((index + count) % count).forceActiveFocus();
@@ -146,10 +171,11 @@ PanelWindow {
             Quickshell.execDetached(["hyprlock"]);
             break;
         case "macos-reboot":
-            Quickshell.execDetached(["sh", "-c", "sudo asahi-bless --next --set-boot-macos --yes && sudo systemctl reboot"]);
+            if (!selectMacOS.running && !rebootToMacOS.running)
+                selectMacOS.running = true;
             break;
         case "logout":
-            Quickshell.execDetached(["hyprctl", "dispatch", "exit"]);
+            Hyprland.dispatch("hl.dsp.exit()");
             break;
         }
     }
