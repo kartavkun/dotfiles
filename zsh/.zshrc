@@ -116,7 +116,9 @@ export TERM=xterm-256color
 #     tmux attach-session -t main 2>/dev/null || tmux new-session -s main
 # fi
 
-export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
+if [[ "$OSTYPE" != darwin* ]]; then
+  export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$PATH"
+fi
 # cd $HOME
 
 # The next line updates PATH for CLI.
@@ -131,8 +133,11 @@ if [[ "$OSTYPE" == linux* ]]; then
   export TOSU_OSU_PATH="/mnt/Games/osu!"
 fi
 
-if [[ "$OSTYPE" == darwin* ]] && command -v mise >/dev/null 2>&1; then
-  eval "$(mise activate zsh)"
+if [[ "$OSTYPE" == darwin* ]]; then
+  # nix-homebrew runs brew shellenv in /etc/zshrc.
+  if (( $+functions[_dotfiles_darwin_path] )); then
+    _dotfiles_darwin_path
+  fi
 fi
 
 if command -v fzf >/dev/null 2>&1; then

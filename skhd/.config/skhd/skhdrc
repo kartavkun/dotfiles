@@ -3,7 +3,7 @@
 ]
 
 # open Kitty
-alt - return : kitty -d /Users/kartavkun/
+alt - return : PATH="/run/current-system/sw/bin:$PATH" kitty -d "$HOME"
 
 # focus window
 # alt - left : yabai -m window --focus west

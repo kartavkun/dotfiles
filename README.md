@@ -23,6 +23,37 @@ configuration directories and scripts before replacing them with repository
 links. The installer uses the existing checkout as-is; update it explicitly
 with Git when local changes have been saved.
 
+## macOS на Apple Silicon
+
+Профиль MacBook Air находится в `darwin/`. Он рассчитан на пользователя
+`kartavkun`. Имена flake `MacBookAir` и `MacBook-Air-kartavkun` указывают
+на один профиль. Узнать текущее имя можно командой `scutil --get LocalHostName`.
+
+На чистой macOS установите Xcode Command Line Tools, войдите в Mac App Store
+и запустите `bash install.sh` из репозитория или используйте команду ниже.
+Скрипт использует существующую установку Nix, если она доступна. Для первого
+запуска он собирает `darwin-rebuild` из закреплённого flake. nix-homebrew
+настраивает Homebrew при активации. GNU Stow подключает пользовательские файлы.
+
+```bash
+nix build --no-link --dry-run "path:$HOME/.dotfiles/darwin#darwinConfigurations.MacBookAir.system"
+nix build --no-link "path:$HOME/.dotfiles/darwin#darwinConfigurations.MacBookAir.system"
+sudo /run/current-system/sw/bin/darwin-rebuild switch \
+  --flake "path:$HOME/.dotfiles/darwin#$(scutil --get LocalHostName)"
+```
+
+В Zsh команда `drs` запускает ту же активацию. Модуль `cli.nix` задаёт CLI,
+`desktop.nix` — приложения и шрифты, `homebrew.nix` — пакеты Homebrew и App
+Store. Приложения Nix доступны в `/Applications/Nix Apps`. `mise` по-прежнему
+подключает версии инструментов, указанные в проектах. Нативный Xcode
+используется через `xcode-select` и `xcrun`.
+
+Yabai, skhd и SketchyBar запускаются как сервисы nix-darwin и читают конфиги,
+которые подключает Stow. При переходе с Homebrew остановите старые LaunchAgents
+перед активацией и при необходимости подтвердите доступ в настройках macOS.
+OBS, DistroAV и LibNDI остаются в Homebrew. Для SSHFS из Nix нужен macFUSE.
+Файлы настроек можно предварительно проверить командой `./link.sh --simulate`.
+
 ## NixOS
 
 Edit the flake under `~/.dotfiles/nixos` as your regular user. NixOS can use

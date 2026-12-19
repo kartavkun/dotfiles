@@ -8,11 +8,14 @@ if ! command -v stow >/dev/null 2>&1; then
   exit 1
 fi
 
-APPS=(nvim kitty opencode tmux zsh scripts)
+APPS=(nvim kitty tmux zsh scripts)
+if [[ -d "$DOTFILES_DIR/opencode" ]]; then
+  APPS+=(opencode)
+fi
 OS="$(uname -s)"
 case "$OS" in
   Linux) APPS+=(hypr quickshell) ;;
-  Darwin) APPS+=(sketchybar skhd yabai) ;;
+  Darwin) APPS+=(zsh-darwin sketchybar skhd yabai) ;;
   *) echo "Unsupported operating system." >&2; exit 1 ;;
 esac
 

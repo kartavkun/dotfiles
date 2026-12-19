@@ -1,5 +1,10 @@
-#!/usr/bin/env lua
+#!/bin/sh
 
--- Load the sketchybar-package and prepare the helper binaries
-require("helpers")
-require("init")
+if [ -r /etc/paths.sketchybar ]; then
+    PATH=$(/usr/bin/paste -sd : /etc/paths.sketchybar)
+else
+    PATH="/run/current-system/sw/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/bin:/bin:/usr/sbin:/sbin"
+fi
+export PATH
+
+exec lua "${0}.lua" "$@"

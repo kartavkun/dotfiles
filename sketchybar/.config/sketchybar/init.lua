@@ -1,8 +1,9 @@
 local HOME = os.getenv("HOME")
 local settings = require("settings")
 
--- Install optional Lua bindings only when the selected WM integration needs them.
-if os.execute("test -d " .. HOME .. "/.local/share/sketchybar_lua") ~= true then
+package.cpath = package.cpath .. ";" .. HOME .. "/.local/share/sketchybar_lua/?.so"
+
+if not package.searchpath("sketchybar", package.cpath) then
     os.execute("[ -d /tmp/SbarLua ] || git clone --depth 1 https://github.com/FelixKratz/SbarLua.git /tmp/SbarLua; cd /tmp/SbarLua && make install")
 end
 
@@ -10,9 +11,7 @@ if settings.wm == "rift" and os.execute("test -d " .. HOME .. "/.local/share/rif
     os.execute("[ -d /tmp/rift.lua ] || git clone --depth 1 https://github.com/acsandmann/rift.lua.git /tmp/rift.lua; cd /tmp/rift.lua && make install")
 end
 
-package.cpath = package.cpath
-    .. ";" .. HOME .. "/.local/share/sketchybar_lua/?.so"
-    .. ";" .. HOME .. "/.local/share/rift.lua/?.so"
+package.cpath = package.cpath .. ";" .. HOME .. "/.local/share/rift.lua/?.so"
 
 ---@type SbarModule
 Sbar = require("sketchybar")

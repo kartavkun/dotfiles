@@ -28,25 +28,57 @@ arch_install(){
 }
 
 mac_install(){
-  # install brew
-  if ! command -v brew &>/dev/null; then
-    echo "🍺 Installing Homebrew..."
-    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+  local checkout="$HOME/.dotfiles"
+  local nix_bin rebuild installer host flake system_output
+
+  if [[ "$(uname -m)" != arm64 || "$(id -un)" != kartavkun ]]; then
+    echo 'The macOS profile requires Apple Silicon and the kartavkun account.' >&2
+    return 1
   fi
 
-  BREW_PACKAGES=(
-    neovim tmux kitty lazygit keycastr transmission uv ollama ffmpeg luarocks tree
-    opencode libpcap go stow node yarn lua-language-server pyright pylint 
-    swiftformat swiftlint mermaid-cli yabai skhd sketchybar marksman lua 
-    switchaudio-osx obs chromium zen spotify steam discord obsidian 
-    rustdesk distroav font-sketchybar-app-font font-maple-mono-nf 
-    font-dejavu-sans-mono-nerd-font font-jetbrains-mono-nerd-font fastfetch codex
-  )
+  if ! /usr/bin/xcode-select -p >/dev/null 2>&1; then
+    /usr/bin/xcode-select --install
+    echo 'Finish installing the Xcode Command Line Tools, then rerun this installer.' >&2
+    return 1
+  fi
 
-  echo "💻 Installing brew packages..."
-  brew install "${BREW_PACKAGES[@]}" # Brew сам пропустит установленные
+  if [[ ! -d "$checkout" ]]; then
+    git clone https://github.com/kartavkun/dotfiles "$checkout"
+  fi
+  if [[ ! -f "$checkout/darwin/flake.nix" ]]; then
+    echo "Missing darwin/flake.nix in $checkout." >&2
+    return 1
+  fi
 
-  install_omz
+  if ! command -v nix >/dev/null 2>&1 && [[ ! -x /nix/var/nix/profiles/default/bin/nix ]]; then
+    installer="$(mktemp -t dotfiles-nix)"
+    if ! curl -fsSL https://nixos.org/nix/install -o "$installer" ||
+       ! /bin/sh "$installer" --daemon; then
+      rm -f -- "$installer"
+      return 1
+    fi
+    rm -f -- "$installer"
+  fi
+
+  export PATH="/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin:$PATH"
+  nix_bin="$(command -v nix)"
+  host="${DOTFILES_DARWIN_HOST:-$(/usr/sbin/scutil --get LocalHostName)}"
+  case "$host" in
+    MacBookAir|MacBook-Air-kartavkun) ;;
+    *) host=MacBookAir ;;
+  esac
+  flake="path:$checkout/darwin"
+  rebuild=/run/current-system/sw/bin/darwin-rebuild
+
+  if [[ ! -x "$rebuild" ]]; then
+    system_output="$("$nix_bin" --extra-experimental-features 'nix-command flakes' build \
+      --no-link --print-out-paths --no-write-lock-file \
+      "$flake#darwinConfigurations.$host.system")"
+    rebuild="$system_output/sw/bin/darwin-rebuild"
+  fi
+
+  sudo "$rebuild" switch --flake "$flake#$host" --no-write-lock-file
+  KEEP_ZSHRC=yes install_omz
 }
 
 install_omz(){

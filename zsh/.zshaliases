@@ -15,6 +15,13 @@ alias v='nvim'
 if [[ "$OSTYPE" == darwin* ]]; then
   alias doas='sudo'
 
+  drs() {
+    local host
+    host="$(/usr/sbin/scutil --get LocalHostName)" || return
+    sudo /run/current-system/sw/bin/darwin-rebuild switch \
+      --flake "path:$HOME/.dotfiles/darwin#$host" "$@"
+  }
+
   reboot-nixos() {
     local device="${1:-${ASAHI_BOOT_DEVICE:-/dev/disk2s2}}"
     local volume

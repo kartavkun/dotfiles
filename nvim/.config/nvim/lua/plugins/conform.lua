@@ -7,6 +7,7 @@ require("conform").setup({
 		lua = { "stylua" },
 		python = { "black" },
 		swift = { "swiftformat" },
+		nix = { "nixfmt" },
 	},
 })
 
@@ -17,7 +18,7 @@ end)
 
 -- Автоформат по сохранению
 vim.api.nvim_create_autocmd("BufWritePre", {
-	pattern = { "*.py", "*.lua", "*.swift" },
+	pattern = { "*.py", "*.lua", "*.swift", "*.nix" },
 	callback = function()
 		require("conform").format({ lsp_fallback = false })
 	end,

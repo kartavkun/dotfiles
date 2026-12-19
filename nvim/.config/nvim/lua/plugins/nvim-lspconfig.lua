@@ -62,3 +62,9 @@ vim.lsp.enable('rust_analyzer')
 -- =========================
 vim.lsp.config('marksman', {})
 vim.lsp.enable('marksman')
+
+-- =========================
+-- Nix LSP (nixd)
+-- =========================
+vim.lsp.config('nixd', {})
+vim.lsp.enable('nixd')

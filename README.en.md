@@ -33,6 +33,36 @@ nixos-rebuild build --flake "path:$HOME/.dotfiles/nixos#raptiloide"
 sudo nixos-rebuild switch --flake "path:$HOME/.dotfiles/nixos#raptiloide"
 ```
 
+## macOS on Apple Silicon
+
+The MacBook Air profile lives in `darwin/` and uses the `kartavkun` account.
+Both `MacBookAir` and `MacBook-Air-kartavkun` refer to the same flake configuration.
+
+On a fresh Mac, install the Xcode Command Line Tools and sign into the Mac App
+Store before running the installer. The script reuses Nix if it is present and
+bootstraps nix-darwin from the locked flake. nix-homebrew configures Homebrew
+during activation. GNU Stow links the user configuration.
+
+```bash
+nix build --no-link --dry-run "path:$HOME/.dotfiles/darwin#darwinConfigurations.MacBookAir.system"
+nix build --no-link "path:$HOME/.dotfiles/darwin#darwinConfigurations.MacBookAir.system"
+sudo /run/current-system/sw/bin/darwin-rebuild switch \
+  --flake "path:$HOME/.dotfiles/darwin#$(scutil --get LocalHostName)"
+```
+
+The `drs` Zsh function runs the same activation. `cli.nix` lists command-line
+tools, `desktop.nix` lists apps and fonts, and `homebrew.nix` lists the Homebrew
+and App Store packages. Find Nix GUI apps in `/Applications/Nix Apps`.
+`mise` still activates project-specific versions. Native Xcode remains
+available through `xcode-select` and `xcrun`.
+
+Yabai, skhd, and SketchyBar run as nix-darwin services and read the configurations
+linked by Stow. When migrating from Homebrew, stop the old LaunchAgents before
+activation and approve macOS permissions if prompted. OBS, DistroAV, and LibNDI
+stay together in Homebrew. SSHFS from Nix uses the macFUSE driver.
+Homebrew cleanup stays disabled during
+migration while the GUI, Docker, VPN, and drivers are being tested.
+
 ## Main Hyprland shortcuts
 
 `Super` is the Windows key. These bindings are for Linux/Hyprland; macOS configurations are separate.

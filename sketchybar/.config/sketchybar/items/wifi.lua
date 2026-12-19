@@ -4,7 +4,13 @@ local settings = require("settings")
 
 -- Execute the event provider binary which provides the event "network_update"
 -- for the network interface "en0", which is fired every 2.0 seconds.
-Sbar.exec("killall network_load >/dev/null; $CONFIG_DIR/helpers/event_providers/network_load/bin/network_load en0 network_update 2.0")
+Sbar.exec([[
+  provider="$CONFIG_DIR/helpers/event_providers/network_load/bin/network_load"
+  if [ -x "$provider" ]; then
+    killall network_load >/dev/null 2>&1
+    exec "$provider" en0 network_update 2.0
+  fi
+]])
 
 local popup_width = 250
 
