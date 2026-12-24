@@ -45,7 +45,6 @@
       "steam"
       "tailscale-app"
       "dr-kbadawi/ttntfs/ttntfs"
-      "xampp"
       "zen"
 
       # OBS needs its existing DistroAV and NDI plugin stack.

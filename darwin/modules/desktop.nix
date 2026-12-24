@@ -1,24 +1,36 @@
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
 
 {
+  programs.nixcord = {
+    enable = true;
+    user = "kartavkun";
+
+    discord.phoenix = {
+      enable = true;
+      clientMod = "sunbird";
+    };
+
+    config.plugins.sunbird = {
+      fakenitro.enable = true;
+    };
+  };
+
   environment.systemPackages = with pkgs; [
     alacritty
     kitty
     localsend
-    telegram-desktop
     moonlight-qt
     prismlauncher
     obsidian
     spotify
-    discord
     utm
     transmission_4-mac
     keycastr
     keepingyouawake
     betterdisplay
-    chatgpt
     iloader
     tetrio-desktop
+		inputs.llm-agents.packages.aarch64-darwin.chatgpt
   ];
 
   fonts.packages = with pkgs; [
