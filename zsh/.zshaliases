@@ -7,6 +7,7 @@ alias v='nvim'
 
 if [[ -e /etc/NIXOS ]]; then
   alias nrs='sudo nixos-rebuild switch --flake "path:$HOME/.dotfiles/nixos#$(hostname -s)"'
+  alias delgens='sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations old && sudo /nix/var/nix/profiles/system/bin/switch-to-configuration boot'
 
 	alias nix-edit='nvim ~/.dotfiles/nixos/'
 
@@ -68,5 +69,3 @@ sitecodex() {
 }
 
 alias fartfetch='fastfetch'
-
-alias delgens='sudo nix-collect-garbage -d && sudo /nix/var/nix/profiles/system/bin/switch-to-configuration boot'
