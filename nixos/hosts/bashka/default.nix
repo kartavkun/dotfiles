@@ -19,6 +19,10 @@
   time.timeZone = "Asia/Yekaterinburg";
 
   boot.loader.systemd-boot.enable = true;
+  boot.loader.systemd-boot.extraFiles = {
+    "EFI/BOOT/.contentVisibility" = pkgs.writeText "oc-boot-visibility" "Auxiliary";
+    "EFI/nixos/.contentFlavour" = pkgs.writeText "oc-nixos-flavour" "NixOS:Linux";
+  };
   boot.loader.efi.canTouchEfiVariables = true;
 
   fileSystems."/boot".options = [ "umask=0077" ];
