@@ -25,11 +25,11 @@
     nixd
     nixfmt
     nodejs
-    opencode
     pyright
     tmux
     vim
     wget
+    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex
   ];
 }

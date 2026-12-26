@@ -3,7 +3,17 @@
 {
   networking.networkmanager.enable = true;
 
-  programs.git.enable = true;
+  programs.git = {
+    enable = true;
+    lfs.enable = true; # Optional: enable Git LFS
+
+    config = {
+      user = {
+        name = "kartavkun";
+        email = "nikitarobezhko@yandex.ru";
+      };
+    };
+  };
   programs.zsh.enable = true;
   environment.systemPackages = [ pkgs.stow ];
 
