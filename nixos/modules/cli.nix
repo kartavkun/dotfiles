@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
 
 {
   programs.direnv.enable = true;
@@ -14,7 +14,6 @@
 
   environment.systemPackages = with pkgs; [
     clang
-    codex
     fastfetch
     file
     fzf
@@ -31,5 +30,6 @@
     tmux
     vim
     wget
+    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex
   ];
 }

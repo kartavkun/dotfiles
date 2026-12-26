@@ -1,26 +1,29 @@
 alias lg='lazygit'
 alias zsh-reload='source ~/.zshrc'
 
+# Neovim
+alias nv='nvim'
+alias v='nvim'
+
 if [[ -e /etc/NIXOS ]]; then
   alias nrs='sudo nixos-rebuild switch --flake "path:$HOME/.dotfiles/nixos#$(hostname -s)"'
+
+	alias nix-edit='nvim ~/.dotfiles/nixos/'
+
   if (( $+commands[asahi-bless] )); then
     alias reboot-macos='sudo asahi-bless --next --set-boot-macos --yes && sudo systemctl reboot'
   fi
 fi
 
-# Neovim
-alias nv='nvim'
-alias v='nvim'
-
 if [[ "$OSTYPE" == darwin* ]]; then
-  alias doas='sudo'
-
   drs() {
     local host
     host="$(/usr/sbin/scutil --get LocalHostName)" || return
     sudo /run/current-system/sw/bin/darwin-rebuild switch \
       --flake "path:$HOME/.dotfiles/darwin#$host" "$@"
   }
+
+	alias nix-edit='nvim ~/.dotfiles/darwin/'
 
   reboot-nixos() {
     local device="${1:-${ASAHI_BOOT_DEVICE:-/dev/disk2s2}}"
@@ -41,60 +44,6 @@ if [[ "$OSTYPE" == darwin* ]]; then
 fi
 
 alias clear="clear && printf '\e[3J'"
-alias 'сдуфе'="clear && printf '\e[3J'"
-
-create_swiftui_makefile() {
-  SCHEME=${1:-App}
-  BUNDLE_ID=${2:-com.example.app}
-  DEVICE=${3:-"iPhone 17"}
-  DEVICE_ID=${4:-""}
-
-  DESTINATION="'platform=iOS Simulator,name=\$(DEVICE)'"
-  SIM_TARGET="\$(DEVICE)"
-
-  if [[ -n "$DEVICE_ID" ]]; then
-    DESTINATION="'id=\$(DEVICE_ID)'"
-    SIM_TARGET="\$(DEVICE_ID)"
-  fi
-
-  cat > Makefile <<EOF
-SCHEME ?= $SCHEME
-DEVICE ?= $DEVICE
-DEVICE_ID ?= $DEVICE_ID
-BUNDLE_ID ?= $BUNDLE_ID
-BUILD_DIR ?= build
-
-.PHONY: build run clean logs boot
-
-build:
-	xcodebuild \\
-	-scheme \$(SCHEME) \\
-	-destination $DESTINATION \\
-	-derivedDataPath \$(BUILD_DIR) \\
-	-quiet \\
-	build
-
-run: build
-	xcrun simctl boot "$SIM_TARGET" || true
-	xcrun simctl install "$SIM_TARGET" \$(BUILD_DIR)/Build/Products/Debug-iphonesimulator/\$(SCHEME).app
-	xcrun simctl launch "$SIM_TARGET" \$(BUNDLE_ID)
-
-logs:
-	xcrun simctl spawn "$SIM_TARGET" log stream --level debug
-
-clean:
-	rm -rf \$(BUILD_DIR)
-
-boot:
-	xcrun simctl boot "$SIM_TARGET" || true
-EOF
-
-  echo "✅ Makefile создан:"
-  echo "   SCHEME=$SCHEME"
-  echo "   BUNDLE_ID=$BUNDLE_ID"
-  echo "   DEVICE=$DEVICE"
-  [[ -n "$DEVICE_ID" ]] && echo "   DEVICE_ID=$DEVICE_ID"
-}
 
 alias blogmount='sshfs bot:/opt/hugo/blog/ ~/blog/ -o reconnect,ServerAliveInterval=15'
 
@@ -118,73 +67,6 @@ sitecodex() {
         --remote-auth-token-env CODEX_REMOTE_TOKEN "$@"
 }
 
-ytwhisper() {
-    local model="$HOME/.local/share/whisper/ggml-large-v3-turbo-q8_0.bin"
-    local vad="$HOME/.local/share/whisper/ggml-silero-v6.2.0.bin"
-    local lang="${2:-auto}"
-    local audio
-
-    if [[ -z "$1" ]]; then
-        echo "Usage: ytwhisper <URL> [language]"
-        return 1
-    fi
-
-    if [[ ! -f "$model" || ! -f "$vad" ]]; then
-        echo "Whisper or VAD model not found"
-        return 1
-    fi
-
-    echo "[1/2] Downloading audio..."
-
-    audio=$(yt-dlp \
-        --no-playlist \
-        --no-simulate \
-        -f bestaudio \
-        -x \
-        --audio-format wav \
-        --postprocessor-args "ExtractAudio+ffmpeg_o:-ar 16000 -ac 1 -c:a pcm_s16le" \
-        -o "%(title)s.%(ext)s" \
-        --print after_move:filepath \
-        -- "$1") || return 1
-
-    if [[ ! -f "$audio" ]]; then
-        echo "Audio file not found"
-        return 1
-    fi
-
-    echo "[2/2] Transcribing with Whisper..."
-    echo "Language: $lang"
-
-    caffeinate -i whisper-cli \
-        -m "$model" \
-        -f "$audio" \
-        -l "$lang" \
-        --vad \
-        -vm "$vad" \
-        -otxt \
-        -of "${audio%.*}" || return 1
-
-    if [[ ! -f "${audio%.*}.txt" ]]; then
-        echo "Transcript not found"
-        return 1
-    fi
-
-    echo ""
-    echo "Done!"
-    echo "Audio: $audio"
-    echo "Text:  ${audio%.*}.txt"
-}
-
 alias fartfetch='fastfetch'
-
-alias cgpt='env \
-  ANTHROPIC_BASE_URL=http://127.0.0.1:18765 \
-  ANTHROPIC_AUTH_TOKEN=unused \
-  ANTHROPIC_MODEL="gpt-6.2-sol[1m]" \
-  ANTHROPIC_SMALL_FAST_MODEL="gpt-6-luna[1m]" \
-  CLAUDE_CODE_AUTO_COMPACT_WINDOW=272000 \
-  CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 \
-  CLAUDE_CODE_DISABLE_NONSTREAMING_FALLBACK=1 \
-  claude'
 
 alias delgens='sudo nix-collect-garbage -d && sudo /nix/var/nix/profiles/system/bin/switch-to-configuration boot'

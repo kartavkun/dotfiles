@@ -17,7 +17,7 @@ let
     {
       stdenv,
       lib,
-      fetchFromGitHub,
+      fetchFromGitLab,
       buildLinux,
       ...
     }:
@@ -26,15 +26,16 @@ let
         inherit stdenv lib;
 
         pname = "linux-asahi";
-        version = "7.3.7";
+        version = "7.3.10";
         modDirVersion = version;
         extraMeta.branch = "7.3";
 
-        src = fetchFromGitHub {
-          owner = "AsahiLinux";
+        src = fetchFromGitLab {
+          domain = "gitlab.freedesktop.org";
+          owner = "asahi";
           repo = "linux";
-          tag = "asahi-7.3.7-1";
-          hash = "sha256-5hAoaT9aDf1RwFcxMOPBIWgWEU+lgj7COoa7oQ2WIZI=";
+          tag = "asahi-7.3.10-1";
+          hash = "sha256-CQ7uTWAvFJZgLZ72w7mXF3Zm/6w1sE12iDF5TgIHSgg=";
         };
 
         kernelPatches = [
@@ -65,10 +66,6 @@ let
 
               # 10 Gigabit mac mini ethernet port support
               NET_VENDOR_AQUANTIA = yes;
-
-              # TODO: Delete when this makes it's way upstream:
-              # https://github.com/NixOS/nixpkgs/pull/585528
-              DRM_TYR = no;
             };
             features.rust = true;
           }

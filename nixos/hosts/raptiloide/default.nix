@@ -1,8 +1,7 @@
-{ inputs, pkgs, ... }:
+{ pkgs, ... }:
 
 {
   imports = [
-    inputs.nixcord.nixosModules.nixcord
     ../../configuration.nix
     ../../hardware/apple-silicon-support
     ../../modules/cli.nix
@@ -41,14 +40,6 @@
 
   programs.throne.enable = true;
   programs.throne.tunMode.enable = true;
-
-  programs.nixcord = {
-    enable = true;
-    discord.phoenix = {
-      enable = true;
-      clientMod = "sunbird";
-    };
-  };
 
   # Keep the state version of the existing installation.
   system.stateVersion = "27.05";

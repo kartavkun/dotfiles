@@ -1,6 +1,11 @@
 { pkgs, inputs, ... }:
 
 {
+
+  imports = [
+    inputs.nixcord.nixosModules.nixcord
+  ];
+
   programs.hyprland.enable = true;
   programs.nm-applet.enable = true;
   programs.localsend.enable = true;
@@ -8,6 +13,7 @@
 
   services.displayManager.ly.enable = true;
   services.gnome.gnome-keyring.enable = true;
+  services.gvfs.enable = true;
   hardware.bluetooth.enable = true;
   services.blueman.enable = true;
   security.pam.services.hyprlock = { };
@@ -34,6 +40,20 @@
     };
   };
 
+  programs.nixcord = {
+    enable = true;
+    user = "kartavkun";
+
+    discord.phoenix = {
+      enable = true;
+      clientMod = "sunbird";
+    };
+
+    config.plugins.sunbird = {
+      fakenitro.enable = true;
+    };
+  };
+
   environment.systemPackages = with pkgs; [
     adw-gtk3
     blueman
@@ -41,7 +61,7 @@
     cliphist
     hyprpaper
     hyprpolkitagent
-    (inputs.hypr-screenshot-pkgs.legacyPackages.${pkgs.system}.callPackage
+    (inputs.hypr-screenshot-pkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.callPackage
       ../packages/hyprscreenshot.nix
       { }
     )
@@ -59,7 +79,9 @@
     telegram-desktop
     wl-clipboard
     yt-dlp
-    chatgpt
+    obs-studio
+    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.chatgpt
+    steam
   ];
 
   fonts.packages = with pkgs.nerd-fonts; [

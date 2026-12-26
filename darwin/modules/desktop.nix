@@ -7,7 +7,7 @@
 
     discord.phoenix = {
       enable = true;
-      clientMod = "sunbird";
+      clientmod = "sunbird";
     };
 
     config.plugins.sunbird = {
@@ -30,7 +30,7 @@
     betterdisplay
     iloader
     tetrio-desktop
-		inputs.llm-agents.packages.aarch64-darwin.chatgpt
+    inputs.llm-agents.packages.aarch64-darwin.chatgpt
   ];
 
   fonts.packages = with pkgs; [

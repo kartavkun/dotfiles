@@ -1,4 +1,9 @@
-{ lib, pkgs, ... }:
+{
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
 
 let
   mermaidCli = pkgs.symlinkJoin {
@@ -61,7 +66,7 @@ in
     yarn
 
     # AI
-    codex
+    inputs.llm-agents.packages.aarch64-darwin.codex
     opencode
     claude-code
 

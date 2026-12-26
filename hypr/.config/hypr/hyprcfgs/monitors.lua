@@ -6,18 +6,11 @@ if hostname_file then
     hostname_file:close()
 end
 
-local os_release = io.open("/etc/os-release", "r")
-local os_id
-if os_release then
-    os_id = ("\n" .. os_release:read("*a") .. "\n"):match("\nID=\"?([%w_.-]+)\"?\n")
-    os_release:close()
-end
-
 local ipad_position = "auto"
 if hostname == "raptiloide" then
     ipad_position = require("hyprcfgs.hosts.raptiloide")
-elseif os_id == "arch" then
-    ipad_position = require("hyprcfgs.hosts.arch-desktop")
+elseif hostname == "bashka" then
+    ipad_position = require("hyprcfgs.hosts.bashka")
 end
 
 hl.monitor({ output = "ipad", mode = "1920x1440@60", position = ipad_position, scale = 1 })
