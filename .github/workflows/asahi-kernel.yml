@@ -1,0 +1,56 @@
+name: Build Asahi Kernel
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "nixos/flake.nix"
+      - "nixos/flake.lock"
+      - "nixos/hardware/apple-silicon-support/**"
+      - "nixos/hosts/raptiloide/**"
+      - ".github/workflows/asahi-kernel.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: asahi-kernel
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 350
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check resources
+        run: |
+          uname -m
+          nproc
+          free -h
+          df -h /
+
+      - uses: cachix/install-nix-action@v32
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+            max-jobs = 1
+            cores = 4
+
+      - uses: cachix/cachix-action@v18
+        with:
+          name: kartavkun
+          authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
+
+      - name: Build patched Asahi kernel
+        working-directory: nixos
+        run: |
+          nix build -L --no-link --print-out-paths \
+            '.#nixosConfigurations.raptiloide.config.boot.kernelPackages.kernel^*'
+
+      - name: Check disk usage
+        if: always()
+        run: df -h /

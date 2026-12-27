@@ -22,14 +22,19 @@
       "nix-command"
       "flakes"
     ];
+
     use-xdg-base-directories = true;
+
     substituters = [
       "https://cache.numtide.com"
       "https://cache.nixos.org"
+      "https://kartavkun.cachix.org"
     ];
+
     trusted-public-keys = [
       "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
       "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
+      "kartavkun.cachix.org-1:3dnmYz5fsW+odC9ry1E5tJ7+rDSMcdHXqSD2AGb8llA="
     ];
   };
 
