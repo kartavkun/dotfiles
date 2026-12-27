@@ -8,6 +8,7 @@
     ../../modules/flclashx.nix
     ../../modules/sunshine.nix
     ../../modules/zen-browser.nix
+    ../../modules/zapret.nix
     ./hardware-configuration.nix
     ./filesystems.nix
   ];

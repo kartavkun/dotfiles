@@ -82,6 +82,7 @@
     obs-studio
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.chatgpt
     steam
+    prismlauncher
   ];
 
   fonts.packages = with pkgs.nerd-fonts; [

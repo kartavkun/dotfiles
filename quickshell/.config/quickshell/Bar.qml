@@ -14,7 +14,8 @@ PanelWindow {
     id: bar
 
     required property Appearance theme
-    required property CodexUsage usage
+    required property CodexUsage codexUsage
+    required property ClaudeUsage claudeUsage
     required property date date
     required property string keyboardLayout
 
@@ -82,7 +83,7 @@ PanelWindow {
             readonly property int occupiedCount: bar.workspaceApps.filter(apps => apps.length > 0).length
             // Reserve room for all ten workspace numbers, margins and gaps.
             readonly property int availableForIcons: bar.width - status.implicitWidth - 370
-            readonly property int iconLimit: Math.max(0, Math.min(12, Math.floor(availableForIcons / (20 * Math.max(1, occupiedCount)))))
+            readonly property int iconLimit: Math.max(0, Math.min(12, Math.floor(availableForIcons / (22 * Math.max(1, occupiedCount)))))
 
             Repeater {
                 model: 10
@@ -95,9 +96,9 @@ PanelWindow {
                     readonly property bool occupied: Hyprland.workspaces.values.some(item => item.id === number)
                     readonly property var apps: bar.workspaceApps[index]
 
-                    implicitWidth: Math.max(27, contents.implicitWidth + 12)
-                    implicitHeight: 25
-                    radius: 5
+                    implicitWidth: Math.max(29, contents.implicitWidth + 13)
+                    implicitHeight: 27
+                    radius: 6
                     color: active ? bar.theme.accent : workspaceMouse.containsMouse ? bar.theme.surface : "transparent"
 
                     Row {
@@ -118,14 +119,19 @@ PanelWindow {
                             Item {
                                 id: app
                                 required property var modelData
-                                width: 16
-                                height: 16
+                                width: 18
+                                height: 18
 
                                 Image {
                                     id: appIcon
                                     anchors.centerIn: parent
-                                    width: workspace.active ? 16 : 13
+                                    width: workspace.active ? 18 : 15
                                     height: width
+                                    sourceSize.width: 64
+                                    sourceSize.height: 64
+                                    fillMode: Image.PreserveAspectFit
+                                    smooth: true
+                                    mipmap: true
                                     source: app.modelData.icon.startsWith("/") ? "file://" + app.modelData.icon : Quickshell.iconPath(app.modelData.icon, true)
                                 }
 
@@ -214,18 +220,21 @@ PanelWindow {
             }
 
             Item {
-                id: codexMeter
+                id: usageMeter
                 implicitWidth: 22
                 implicitHeight: 26
-                Accessible.name: "Codex"
+                Accessible.name: "Codex and Claude limits"
+                readonly property int codexRemaining: bar.codexUsage.stale ? -1 : bar.codexUsage.remaining
+                readonly property int claudeRemaining: bar.claudeUsage.stale ? -1 : bar.claudeUsage.remaining
+                readonly property int remaining: usagePanel.showingClaude ? claudeRemaining : codexRemaining
 
                 BarLabel {
                     anchors.centerIn: parent
                     text: "󱚣"
                     font.pixelSize: 17
-                    color: codexPanel.visible ? bar.theme.accent
-                        : bar.usage.stale || bar.usage.remaining < 0 ? bar.theme.muted
-                        : bar.usage.remaining <= 10 ? bar.theme.critical : bar.theme.foreground
+                    color: usagePanel.visible ? bar.theme.accent
+                        : usageMeter.remaining < 0 ? bar.theme.muted
+                        : usageMeter.remaining <= 10 ? bar.theme.critical : bar.theme.foreground
                 }
 
                 MouseArea {
@@ -233,19 +242,22 @@ PanelWindow {
                     acceptedButtons: Qt.LeftButton | Qt.MiddleButton
                     cursorShape: Qt.PointingHandCursor
                     onClicked: mouse => {
-                        if (mouse.button === Qt.MiddleButton)
-                            bar.usage.refresh();
-                        else
-                            codexPanel.visible = !codexPanel.visible;
+                        if (mouse.button === Qt.MiddleButton) {
+                            bar.codexUsage.refresh();
+                            bar.claudeUsage.refresh();
+                        } else {
+                            usagePanel.visible = !usagePanel.visible;
+                        }
                     }
                 }
 
-                CodexPanel {
-                    id: codexPanel
+                UsagePanel {
+                    id: usagePanel
                     visible: false
-                    trigger: codexMeter
+                    trigger: usageMeter
                     theme: bar.theme
-                    usage: bar.usage
+                    codexUsage: bar.codexUsage
+                    claudeUsage: bar.claudeUsage
                 }
             }
 
@@ -299,9 +311,24 @@ PanelWindow {
             }
 
             BarLabel {
+                id: dateLabel
                 text: Qt.formatDateTime(bar.date, "HH:mm  dd/MM")
                 font.bold: true
-                color: bar.theme.clock
+                color: calendarPopup.visible ? bar.theme.accent : bar.theme.clock
+
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: calendarPopup.visible = !calendarPopup.visible
+                }
+
+                CalendarPopup {
+                    id: calendarPopup
+                    visible: false
+                    trigger: dateLabel
+                    theme: bar.theme
+                    today: bar.date
+                }
             }
         }
     }

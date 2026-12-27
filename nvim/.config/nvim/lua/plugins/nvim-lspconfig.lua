@@ -66,5 +66,23 @@ vim.lsp.enable('marksman')
 -- =========================
 -- Nix LSP (nixd)
 -- =========================
-vim.lsp.config('nixd', {})
+local dotfiles = vim.fn.expand("~/.dotfiles")
+
+vim.lsp.config('nixd', {
+	settings = {
+		nixd = {
+			nixpkgs = {
+				expr = ('import (builtins.getFlake "%s/nixos").inputs.nixpkgs { }'):format(dotfiles),
+			},
+			options = {
+				nixos_bashka = {
+					expr = ('(builtins.getFlake "%s/nixos").nixosConfigurations.bashka.options'):format(dotfiles),
+				},
+				nixos_raptiloide = {
+					expr = ('(builtins.getFlake "%s/nixos").nixosConfigurations.raptiloide.options'):format(dotfiles),
+				},
+			},
+		},
+	},
+})
 vim.lsp.enable('nixd')

@@ -28,7 +28,11 @@ ShellRoot {
     }
 
     CodexUsage {
-        id: codexUsage
+        id: codexUsageModel
+    }
+
+    ClaudeUsage {
+        id: claudeUsageModel
     }
 
     SystemClock {
@@ -78,7 +82,8 @@ ShellRoot {
             required property ShellScreen modelData
             screen: modelData
             theme: appearance
-            usage: codexUsage
+            codexUsage: codexUsageModel
+            claudeUsage: claudeUsageModel
             date: clock.date
             keyboardLayout: shell.keyboardLayout
         }
