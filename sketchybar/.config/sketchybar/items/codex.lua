@@ -7,33 +7,21 @@ local codex = Sbar.add("item", "codex.usage", {
   position = "right",
   icon = {
     string = "󱚣",
-    font = { family = "Maple Mono NF", size = 16 },
-    color = colors.accent,
-    padding_left = 7,
-    padding_right = 3,
-  },
-  label = {
-    string = "…",
-    font = { family = settings.font.numbers, size = 12 },
+    font = { size = 17 },
     color = colors.muted,
-    padding_right = 8,
+    width = 22,
+    align = "center",
+    padding_right = 0,
   },
+  label = { drawing = false },
   popup = {
     align = "right",
-    blur_radius = 24,
     background = {
       color = colors.background,
       border_color = colors.border,
       border_width = 1,
       corner_radius = 10,
     },
-  },
-  background = {
-    color = colors.surface,
-    border_color = colors.border,
-    border_width = 1,
-    height = 28,
-    corner_radius = 6,
   },
 })
 
@@ -140,15 +128,16 @@ end
 
 local remaining
 local stale = true
-local function paint()
-  local text_color = stale and colors.muted
+local open = false
+local function paint_icon()
+  codex:set({ icon = { color = open and colors.accent
+    or stale and colors.muted
     or remaining <= 10 and colors.critical
-    or remaining <= 25 and colors.warning
-    or colors.foreground
-  codex:set({
-    icon = { color = stale and colors.muted or colors.accent },
-    label = { string = remaining and (remaining .. "%") or "—", color = text_color },
-  })
+    or colors.foreground } })
+end
+
+local function paint()
+  paint_icon()
   Sbar.set("codex.usage", {
     popup = { background = { color = colors.background, border_color = colors.border } },
   })
@@ -244,14 +233,14 @@ watcher:subscribe("theme_changed", paint)
 refresh_button:subscribe("mouse.clicked", function() Sbar.trigger("codex_refresh") end)
 
 codex:subscribe("mouse.clicked", function(env)
-  if env.BUTTON == "middle" then
+  if env.BUTTON == "other" then
     Sbar.trigger("codex_refresh")
     return
   end
-  local open = codex:query().popup.drawing ~= "on"
+  open = codex:query().popup.drawing ~= "on"
   codex:set({ popup = { drawing = open } })
+  paint_icon()
   if open and (stale or remaining == nil) then Sbar.trigger("codex_refresh") end
 end)
 
-Sbar.add("item", { position = "right", width = settings.group_paddings })
 paint()

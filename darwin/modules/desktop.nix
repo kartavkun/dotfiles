@@ -1,13 +1,30 @@
-{ pkgs, inputs, ... }:
+{
+  config,
+  options,
+  pkgs,
+  inputs,
+  fallbackPkgs,
+  ...
+}:
 
 {
   programs.nixcord = {
     enable = true;
-    user = "kartavkun";
+    user = config.system.primaryUser;
 
     discord.phoenix = {
       enable = true;
-      clientmod = "sunbird";
+      clientMod = "sunbird";
+      # Sunbird added set_app_icon where external-launcher.patch expects NOTIFICATION_HANDLER.
+      sunbird.package = options.programs.nixcord.discord.phoenix.sunbird.package.default.overrideAttrs (
+        old:
+        pkgs.lib.optionalAttrs (old.version == "0.8.8-unstable-2026-12-27") {
+          patchFlags = [
+            "-p1"
+            "--fuzz=1"
+          ];
+        }
+      );
     };
 
     config.plugins.sunbird = {
@@ -22,7 +39,8 @@
     moonlight-qt
     prismlauncher
     obsidian
-    spotify
+    # shortcut: reuse the installed Spotify build until the version changes.
+    fallbackPkgs.spotify
     utm
     transmission_4-mac
     keycastr

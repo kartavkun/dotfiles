@@ -8,21 +8,27 @@
     };
 
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
-		
-		nixcord.url = "github:4evy/nixcord";
 
-		llm-agents.url = "github:numtide/llm-agents.nix";
+    nixcord.url = "github:4evy/nixcord";
+
+    llm-agents.url = "github:numtide/llm-agents.nix";
   };
 
   outputs =
     inputs:
     let
       macBookAir = inputs.nix-darwin.lib.darwinSystem {
-				specialArgs = { inherit inputs; };
+        specialArgs = {
+          inherit inputs;
+          fallbackPkgs = import inputs.llm-agents.inputs.nixpkgs {
+            system = "aarch64-darwin";
+            config.allowUnfree = true;
+          };
+        };
         modules = [
           ./hosts/MacBookAir
           inputs.nix-homebrew.darwinModules.nix-homebrew
-					inputs.nixcord.darwinModules.nixcord
+          inputs.nixcord.darwinModules.nixcord
         ];
       };
     in

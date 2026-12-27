@@ -1,11 +1,11 @@
 local colors   = require("colors")
-local settings = require("settings")
 
 ---@type RiftAPI
 local rift     = require("riftapi")
 
 local MAX_WS   = 10
-local MAX_APPS = 12
+-- shortcut: three app icons per space keep the row compact, revisit if more are needed.
+local MAX_APPS = 3
 
 ---@class WsSlot
 ---@field num     SbarItem
@@ -24,12 +24,15 @@ local function make_num(i)
         drawing = false,
         icon = {
             string        = tostring(i + 1),
-            font          = { family = settings.font.text_round, style = "Bold", size = 12.0 },
-            color         = colors.grey,
-            padding_left  = 4,
-            padding_right = 4,
-            y_offset      = 1,
+            font          = { style = "Bold", size = 13 },
+            color         = colors.muted,
+            width         = 27,
+            align         = "center",
+            padding_left  = 0,
+            padding_right = 0,
         },
+        padding_left = 2,
+        padding_right = 2,
         label = { drawing = false },
     })
     item:subscribe("mouse.clicked", function(env)
@@ -51,22 +54,18 @@ local function make_app(i, j)
         padding_right = 2,
         background    = {
             drawing = true,
-            image   = { scale = 0.80, clip = 0.8 },
+            image   = { scale = 0.47 },
         },
     })
 end
 
 local function make_bracket(i, members)
     return Sbar.add("bracket", name_brk(i), members, {
-        blur_radius = 12,
         background  = {
-            drawing       = true,
+            drawing       = false,
             color         = colors.accent,
-            border_color  = colors.accent,
-            blur_radius = 32,
-            border_width  = 0,
-            height        = 28,
-            corner_radius = 6,
+            height        = 25,
+            corner_radius = 5,
         },
     })
 end
@@ -89,25 +88,29 @@ end
 ---@param slot WsSlot
 local function paint(ws, slot)
     local active = ws.is_active
-    local wins   = ws.windows or {}
+    local apps, seen = {}, {}
+    for _, win in ipairs(ws.windows or {}) do
+        local app = win.app_name
+        if app and not seen[app] then
+            apps[#apps + 1] = app
+            seen[app] = true
+            if #apps == MAX_APPS then break end
+        end
+    end
 
     slot.num:set({
         drawing = true,
-        icon    = { color = active and colors.background or colors.grey },
+        icon = { color = active and colors.background or apps[1] and colors.foreground or colors.muted },
     })
 
     for j = 1, MAX_APPS do
-        local win = wins[j]
+        local app = apps[j]
         local item = slot.apps[j]
-        if win then
-            local app = win.app_name or "?"
+        if app then
             item:set({
                 drawing    = true,
                 background = {
-                    drawing = true,
-                    blur_radius = 12,
-                    image = { string = "app." .. app, scale = active and 1 or 0.80, },
-                    x_offset = -1,
+                    image = { string = "app." .. app, scale = active and 0.57 or 0.47 },
                 },
             })
         else
@@ -118,7 +121,6 @@ local function paint(ws, slot)
     slot.bracket:set({
         background = {
             drawing = active,
-            -- border_color = active and colors.blue or colors.bg2,
         },
     })
 end
@@ -158,23 +160,17 @@ local function refresh()
     render(ws_list)
 end
 
-Sbar.delay(0.5, function()
-    build_pool()
+build_pool()
 
-    local watcher = Sbar.add("item", "rift.watcher", {
-        drawing       = false,
-        padding_left  = 0,
-        padding_right = 0,
-    })
-
-    watcher:subscribe(
-        { "front_app_switched", "space_change", "system_woke", "forced" },
-        function(_)
-            Sbar.animate("circ", 30, refresh)
-        end
-    )
-
-    rift.subscribe({ "*" }, function(_) Sbar.animate("circ", 30, refresh) end)
-
-    refresh()
-end)
+local watcher = Sbar.add("item", "rift.watcher", { drawing = false, updates = true })
+local scheduled = false
+local function schedule_refresh()
+    if scheduled then return end
+    scheduled = true
+    Sbar.delay(0.1, function()
+        scheduled = false
+        refresh()
+    end)
+end
+watcher:subscribe({ "space_change", "system_woke", "forced", "theme_changed" }, schedule_refresh)
+rift.subscribe({ "*" }, schedule_refresh)

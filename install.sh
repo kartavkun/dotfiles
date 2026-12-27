@@ -70,14 +70,20 @@ mac_install(){
   flake="path:$checkout/darwin"
   rebuild=/run/current-system/sw/bin/darwin-rebuild
 
+  # The daemon only gets darwin/configuration.nix after the first switch.
+  local cache_flags=(
+    --option extra-substituters https://cache.numtide.com
+    --option extra-trusted-public-keys niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g=
+  )
   if [[ ! -x "$rebuild" ]]; then
-    system_output="$("$nix_bin" --extra-experimental-features 'nix-command flakes' build \
+    system_output="$(sudo "$nix_bin" --extra-experimental-features 'nix-command flakes' build \
+      "${cache_flags[@]}" \
       --no-link --print-out-paths --no-write-lock-file \
       "$flake#darwinConfigurations.$host.system")"
     rebuild="$system_output/sw/bin/darwin-rebuild"
   fi
 
-  sudo "$rebuild" switch --flake "$flake#$host" --no-write-lock-file
+  sudo "$rebuild" switch --flake "$flake#$host" --no-write-lock-file "${cache_flags[@]}"
   KEEP_ZSHRC=yes install_omz
 }
 

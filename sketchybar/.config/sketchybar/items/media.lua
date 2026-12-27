@@ -1,228 +1,84 @@
-local settings     = require "settings"
-local colors       = require("colors")
-local icons        = require("icons")
+local colors = require("colors")
 
-local ARTWORK_PATH = "/tmp/sketchybar_spotify_artwork.jpg"
-
-local SCRIPT       = [[
-if ! /usr/bin/pgrep -qx Spotify; then
-  echo 'stopped|||'
-  exit 0
-fi
-osascript -e '
-if application "Spotify" is running then
-  tell application "Spotify"
-    try
-      set s to player state as string
-      set a to artist of current track
-      set t to name of current track
-      set u to artwork url of current track
-      return s & "|" & a & "|" & t & "|" & u
-    on error
-      return "paused|||"
-    end try
-  end tell
-else
-  return "stopped|||"
-end if
-' 2>/dev/null || echo 'stopped|||'
-]]
-
-local media_cover  = Sbar.add("item", "media.cover", {
-    position   = "right",
-    drawing    = false,
-    icon       = { drawing = false },
-    label      = { drawing = false },
-    padding_right = 8,
-    background = {
-        image = {
-            string = ARTWORK_PATH,
-            border_color = colors.bg0,
-            border_width = 1,
-            corner_radius = 4,
-            scale = 0.0375
-        },
-        x_offset = 1,
-        color = colors.transparent,
-    },
+local media = Sbar.add("item", "media.now_playing", {
+  position = "right",
+  icon = { string = "󰝚", color = colors.muted },
+  label = { drawing = false, max_chars = 20 },
+  popup = { align = "right" },
+  update_freq = 15,
 })
 
-local media_artist = Sbar.add("item", "media.artist", {
-    position = "right",
-    drawing  = false,
-    padding_left  = 8,
-    padding_right = 0,
-    width    = 0,
-    icon     = { drawing = false },
-    label    = {
-        width     = "dynamic",
-        font      = { family = settings.font.text_round, size = 10, style = "Regular" },
-        color     = colors.with_alpha(colors.white, 0.88),
-        max_chars = 18,
-        y_offset  = 6,
-    },
+local track = Sbar.add("item", "media.track", {
+  position = "popup." .. media.name,
+  icon = { drawing = false },
+  label = { string = "No media", max_chars = 36 },
 })
 
-local media_title  = Sbar.add("item", "media.title", {
-    position = "right",
-    drawing  = false,
-    padding_left  = 8,
-    padding_right = 0,
-    icon     = { drawing = false },
-    label    = {
-        font      = { family = settings.font.text_round, style = "Medium", size = 11 },
-        width     = "dynamic",
-        max_chars = 24,
-        y_offset  = -5,
-    },
+local artist = Sbar.add("item", "media.artist", {
+  position = "popup." .. media.name,
+  drawing = false,
+  icon = { drawing = false },
+  label = { max_chars = 36 },
 })
 
-local mbracket     = Sbar.add("bracket", "media.bracket", {
-    media_artist.name,
-    media_title.name,
-    media_cover.name,
-}, {
-    background = {
-        color         = colors.bg05,
-        border_color  = colors.bg1,
-        border_width = 1
-    },
-    popup = {
-        align      = "center",
-        horizontal = true,
-    }
-})
-
-
-local popup_cover = Sbar.add("item", {
-    position   = "popup." .. mbracket.name,
-    background = {
-        image = {
-            string        = ARTWORK_PATH,
-            scale         = 0.25,
-            corner_radius = 12,
-        },
-        color = colors.transparent,
-    },
-    label      = { drawing = false },
-
-})
-
-local bwd = Sbar.add("item", {
-    position     = "popup." .. mbracket.name,
-    icon         = { string = icons.media.back },
-    label        = { drawing = false },
-    click_script = "osascript -e 'tell application \"Spotify\" to previous track'",
-})
-local pp = Sbar.add("item", {
-    position     = "popup." .. mbracket.name,
-    icon         = { string = icons.media.play_pause },
-    label        = { drawing = false },
-    click_script = "osascript -e 'tell application \"Spotify\" to playpause'",
-})
-local fwd = Sbar.add("item", {
-    position     = "popup." .. mbracket.name,
-    icon         = { string = icons.media.forward },
-    label        = { drawing = false },
-    click_script = "osascript -e 'tell application \"Spotify\" to next track'",
-})
-
-
-
--- ============================================================
--- Mouse events
--- ============================================================
-local function hide_popup()
-    mbracket:set({ popup = { drawing = false } })
+local playing = false
+local function paint()
+  media:set({ icon = { color = playing and colors.accent or colors.muted } })
 end
 
-local function toggle_popup()
-    local should_draw = mbracket:query().popup.drawing == "off"
-    mbracket:set({ popup = { drawing = should_draw } })
-end
-
-media_cover:subscribe("mouse.clicked", toggle_popup)
-media_artist:subscribe("mouse.clicked", toggle_popup)
-media_title:subscribe("mouse.clicked", toggle_popup)
-
-media_cover:subscribe("mouse.exited.global", hide_popup)
-
--- ============================================================
--- Refresh
--- ============================================================
-local last_url = nil
-local last_status
-local refreshing = false
-
-local function set_artwork(url)
-    if url == nil or url == "" then return end
-    if url == last_url then return end
-    last_url = url
-    local cmd = string.format(
-        "curl -sL %q -o %q && echo ok",
-        url, ARTWORK_PATH
-    )
-    Sbar.exec(cmd, function(out)
-        if out and out:match("ok") then
-            media_cover:set({
-                background = {
-                    image = {
-                        string = ARTWORK_PATH,
-                        border_color = colors.bg0,
-                        border_width = 1,
-                        corner_radius = 4,
-                        scale = 0.0375
-                    },
-                    x_offset = 1,
-                    color = colors.transparent,
-                },
-            })
-            popup_cover:set({ background = { image = { string = ARTWORK_PATH } } })
-        end
-    end)
-end
-
+local available, refreshing = false, false
+local controls = {}
 local function refresh()
-    if refreshing then return end
-    refreshing = true
-    Sbar.exec(SCRIPT, function(raw)
-        refreshing = false
-        if not raw then return end
-        raw = raw:gsub("%s+$", "")
-        local state, artist, title, url = raw:match("^(%S+)%|(.-)%|(.-)%|(.*)$")
-        if not state then return end
+  if not available or refreshing then return end
+  refreshing = true
+  Sbar.exec("media-control get --no-artwork 2>/dev/null", function(info, code)
+    refreshing = false
+    local data = type(info) == "table" and info or {}
+    local title = type(data.title) == "string" and data.title ~= "" and data.title or nil
+    local name = type(data.artist) == "string" and data.artist ~= "" and data.artist or nil
+    playing = title ~= nil and data.playing == true
+    local status = code == 0 and "No media" or "Media unavailable"
 
-        local playing = state == "playing"
-        local status = playing and raw or "stopped|||"
-        if status == last_status then return end
-        last_status = status
-
-        Sbar.animate("circ", 45, function()
-            media_artist:set({ drawing = playing, label = { string = artist } })
-            media_title:set({ drawing = playing, label = { string = title, align = "right" }})
-            media_cover:set({ drawing = playing })
-
-            if playing then
-                set_artwork(url)
-            else
-                hide_popup()
-            end
-        end)
-    end)
+    media:set({ label = { drawing = playing, string = title or "" } })
+    track:set({ label = { string = title or status } })
+    artist:set({ drawing = name ~= nil, label = { string = name or "" } })
+    for _, button in ipairs(controls) do button:set({ drawing = title ~= nil }) end
+    paint()
+  end)
 end
 
-local watcher = Sbar.add("item", "media.watcher", {
-    drawing     = false,
-    position    = "right",
-    updates     = true,
-    update_freq = 2,
-})
+for _, control in ipairs({
+  { command = "previous-track", icon = "󰒮", label = "Previous" },
+  { command = "toggle-play-pause", icon = "󰐎", label = "Play / Pause" },
+  { command = "next-track", icon = "󰒭", label = "Next" },
+}) do
+  local button = Sbar.add("item", "media." .. control.command, {
+    position = "popup." .. media.name,
+    drawing = false,
+    icon = { string = control.icon },
+    label = { string = control.label },
+  })
+  controls[#controls + 1] = button
+  button:subscribe("mouse.clicked", function()
+    Sbar.exec("media-control " .. control.command, function() Sbar.delay(0.2, refresh) end)
+  end)
+end
 
-watcher:subscribe("routine", refresh)
-watcher:subscribe("forced", refresh)
-refresh()
+Sbar.add("event", "spotify_playback_changed", "com.spotify.client.PlaybackStateChanged")
+Sbar.add("event", "music_playback_changed", "com.apple.Music.playerInfo")
+-- shortcut: other players without a playback notification are checked every 15 seconds.
+media:subscribe({ "routine", "media_change", "spotify_playback_changed", "music_playback_changed", "system_woke" }, refresh)
+media:subscribe("theme_changed", paint)
+media:subscribe("mouse.clicked", function()
+  media:set({ popup = { drawing = "toggle" } })
+  refresh()
+end)
 
-Sbar.add("item", "media.padding", {
-    position = "right",
-    width = settings.group_paddings
-})
+Sbar.exec("command -v media-control", function(path)
+  available = type(path) == "string" and path:match("%S") ~= nil
+  if available then
+    refresh()
+  else
+    track:set({ label = { string = "Media unavailable" } })
+  end
+end)

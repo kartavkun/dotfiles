@@ -1,95 +1,63 @@
 local colors = require("colors")
-local icons = require("icons")
-local SLIDER_WIDTH = 140
 
-local volume_slider = Sbar.add("slider", "volume.slider", 100, {
+local volume = Sbar.add("item", "volume.icon", {
   position = "right",
-  updates = true,
+  icon = { string = "󰝟" },
+  label = { string = "—" },
+  popup = { align = "center" },
+})
+
+local slider = Sbar.add("slider", "volume.slider", 140, {
+  position = "popup." .. volume.name,
+  icon = { drawing = false },
   label = { drawing = false },
-    icon = { drawing = false },
-    padding_left = 0,
-    padding_right = 0,
   slider = {
-    highlight_color = colors.blue,
-    width = 0,
-    background = {
-      height = 6,
-      corner_radius = 3,
-      color = colors.with_alpha(colors.white, 0.3),
-    },
-    knob = {
-      string = "􀀁",
-      drawing = true,
-    },
+    highlight_color = colors.accent,
+    background = { color = colors.border, height = 6, corner_radius = 3 },
+    knob = { string = "●", color = colors.foreground },
   },
 })
 
-local volume_icon = Sbar.add("item", "volume.icon", {
-  position = "right",
-  background = {
-    color = colors.surface,
-    border_color = colors.border,
-    border_width = 1,
-    height = 28,
-    corner_radius = 6,
-  },
-  icon = {
-        string = icons.volume._100,
-        highlight = true,
-        -- highlight_color = colors.blue,
-    width = 0,
-    align = "left",
-    color = colors.grey,
-    font = {
-      style = "Bold",
-      size = 14.0,
-    },
-  },
-  label = {
-        width = 82,
-        padding_left = 4,
-        padding_right = 8,
-    -- highlight = true,
-    -- highlight_color = colors.blue,
-    align = "left",
-    font = {
-      style = "Bold",
-      size = 14.0,
-    },
-  },
-})
-
-volume_slider:subscribe("mouse.clicked", function(env)
-  Sbar.exec("osascript -e 'set volume output volume " .. env["PERCENTAGE"] .. "'")
-end)
-
-volume_slider:subscribe("volume_change", function(env)
-  local volume = tonumber(env.INFO)
-  local icon = icons.volume._0
-  if volume > 60 then
-    icon = icons.volume._100
-  elseif volume > 30 then
-    icon = icons.volume._66
-  elseif volume > 10 then
-    icon = icons.volume._33
-  elseif volume > 0 then
-    icon = icons.volume._10
-  end
-
-  volume_icon:set({ label = { string = icon .. " " .. math.floor(volume + 0.5) .. "%" } })
-  volume_slider:set({ slider = { percentage = volume } })
-end)
-
-local function animate_slider_width(width)
-  Sbar.animate("tanh", 30.0, function()
-    volume_slider:set({ slider = { width = width }})
-  end)
+local level
+local function set_volume(value)
+  if not value or value ~= value then return end
+  value = math.floor(math.max(0, math.min(100, value)) + 0.5)
+  Sbar.exec("osascript -e 'set volume output volume " .. value .. "'")
 end
 
-volume_icon:subscribe("mouse.clicked", function()
-  if tonumber(volume_slider:query().slider.width) > 0 then
-    animate_slider_width(0)
-  else
-    animate_slider_width(SLIDER_WIDTH)
+slider:subscribe("mouse.clicked", function(env)
+  set_volume(tonumber(env.PERCENTAGE))
+end)
+
+volume:subscribe("volume_change", function(env)
+  level = tonumber(env.INFO)
+  if not level then return end
+  volume:set({
+    icon = { string = level == 0 and "󰝟" or "󰕾" },
+    label = { string = math.floor(level + 0.5) .. "%" },
+  })
+  slider:set({ slider = { percentage = level } })
+end)
+
+volume:subscribe("mouse.clicked", function(env)
+  if env.BUTTON == "other" then
+    Sbar.exec("osascript -e 'set volume output muted not (output muted of (get volume settings))'")
+  elseif env.BUTTON == "left" then
+    volume:set({ popup = { drawing = "toggle" } })
   end
+end)
+
+volume:subscribe("mouse.scrolled", function(env)
+  local delta = tonumber(env.SCROLL_DELTA)
+  if level and delta and delta ~= 0 then
+    set_volume(level + (delta > 0 and 5 or -5))
+  end
+end)
+
+volume:subscribe("theme_changed", function()
+  slider:set({ slider = {
+    highlight_color = colors.accent,
+    background = { color = colors.border },
+    knob = { color = colors.foreground },
+  } })
 end)

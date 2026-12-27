@@ -2,6 +2,7 @@
   lib,
   pkgs,
   inputs,
+  fallbackPkgs,
   ...
 }:
 
@@ -71,7 +72,8 @@ in
     claude-code
 
     # Containers
-    colima
+    # shortcut: gfxstream fails on Darwin, use pkgs.colima again once it builds.
+    fallbackPkgs.colima
     docker-client
     docker-buildx
     docker-compose

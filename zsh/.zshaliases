@@ -26,6 +26,8 @@ if [[ "$OSTYPE" == darwin* ]]; then
 
 	alias nix-edit='nvim ~/.dotfiles/darwin/'
 
+	alias delgens='sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations old && sudo nix-collect-garbage'
+
   reboot-nixos() {
     local device="${1:-${ASAHI_BOOT_DEVICE:-/dev/disk2s2}}"
     local volume

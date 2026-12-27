@@ -1,171 +1,71 @@
-local icons = require("icons")
 local colors = require("colors")
-local settings = require("settings")
 
--- Execute the event provider binary which provides the event "network_update"
--- for the network interface "en0", which is fired every 2.0 seconds.
-Sbar.exec([[
-  provider="$CONFIG_DIR/helpers/event_providers/network_load/bin/network_load"
-  if [ -x "$provider" ]; then
-    killall network_load >/dev/null 2>&1
-    exec "$provider" en0 network_update 2.0
-  fi
-]])
-
-local popup_width = 250
-
-local wifi = Sbar.add("item", "widgets.wifi.padding", {
+local wifi = Sbar.add("item", "widgets.wifi", {
   position = "right",
+  icon = { string = "󰖪", color = colors.muted },
   label = { drawing = false },
+  update_freq = 30,
+  click_script = [[
+/usr/bin/osascript <<'APPLESCRIPT'
+with timeout of 4 seconds
+  tell application "System Events"
+    if exists process "MenuBarAgent" then
+      set containers to groups of menu bar 1 of process "MenuBarAgent"
+    else
+      set containers to {menu bar 1 of process "ControlCenter"}
+    end if
+    repeat with parentItem in containers
+      repeat with menuItem in menu bar items of parentItem
+        try
+          if value of attribute "AXIdentifier" of menuItem is "com.apple.menuextra.wifi" then
+            perform action "AXPress" of menuItem
+            return "opened"
+          end if
+        end try
+      end repeat
+    end repeat
+  end tell
+end timeout
+display notification "Добавьте Wi-Fi в строку меню macOS." with title "SketchyBar"
+APPLESCRIPT
+]],
 })
 
--- Background around the item
-local wifi_bracket = Sbar.add("bracket", "widgets.wifi.bracket", {
-  wifi.name,
-}, {
-    background = { color = colors.bg05, border_color = colors.bg1, border_width = 1 },
-    padding_right=1,
-  popup = { align = "center", height = 30, blur_radius = 16, background = { border_width = 1, border_color = colors.bg2, color = colors.bg1 } }
-})
-
-local ssid = Sbar.add("item", {
-  position = "popup." .. wifi_bracket.name,
-  icon = {
-    font = {
-      style = settings.font.style_map["Bold"]
-    },
-    string = icons.wifi.router,
-  },
-  width = popup_width,
-  align = "center",
-  label = {
-    font = {
-      size = 15,
-      style = settings.font.style_map["Bold"]
-    },
-    max_chars = 18,
-    string = "????????????",
-  },
-  background = {
-    height = 2,
-    color = colors.grey,
-    y_offset = -15
-  }
-})
-
-local hostname = Sbar.add("item", {
-  position = "popup." .. wifi_bracket.name,
-  icon = {
-    align = "left",
-    string = "hostname ~>",
-    width = popup_width / 2,
-  },
-  label = {
-    max_chars = 20,
-    string = "????????????",
-    width = popup_width / 2,
-    align = "right",
-  }
-})
-
-local ip = Sbar.add("item", {
-  position = "popup." .. wifi_bracket.name,
-  icon = {
-    align = "left",
-    string = "IP:",
-    width = popup_width / 2,
-  },
-  label = {
-    string = "???.???.???.???",
-    width = popup_width / 2,
-    align = "right",
-  }
-})
-
-local mask = Sbar.add("item", {
-  position = "popup." .. wifi_bracket.name,
-  icon = {
-    align = "left",
-    string = "Subnet mask:",
-    width = popup_width / 2,
-  },
-  label = {
-    string = "???.???.???.???",
-    width = popup_width / 2,
-    align = "right",
-  }
-})
-
-local router = Sbar.add("item", {
-  position = "popup." .. wifi_bracket.name,
-  icon = {
-    align = "left",
-    string = "Router:",
-    width = popup_width / 2,
-  },
-  label = {
-    string = "???.???.???.???",
-    width = popup_width / 2,
-    align = "right",
-  },
-})
-
-Sbar.add("item", { position = "right", width = settings.group_paddings })
-
-wifi:subscribe({"wifi_change", "system_woke"}, function(env)
-  Sbar.exec("ipconfig getifaddr en0", function(ip)
-    local connected = not (ip == "")
-    wifi:set({
-      icon = {
-        string = connected and icons.wifi.connected or icons.wifi.disconnected,
-        color = connected and colors.white or colors.red,
-      },
-    })
-  end)
-end)
-
-local function hide_details()
-  wifi_bracket:set({ popup = { drawing = false } })
+local device, connected
+local refreshing = false
+local function paint()
+  wifi:set({ icon = { string = connected and "󰖩" or "󰖪", color = connected and colors.foreground or colors.muted } })
 end
 
-local function toggle_details()
-  local should_draw = wifi_bracket:query().popup.drawing == "off"
-  if should_draw then
-    wifi_bracket:set({ popup = { drawing = true }})
-    Sbar.exec("networksetup -getcomputername", function(result)
-      hostname:set({ label = result })
-        end)
-    Sbar.exec("ipconfig getifaddr en0", function(result)
-      ip:set({ label = result })
+local function refresh()
+  if refreshing then return end
+  refreshing = true
+
+  local function read_summary()
+    if not device then
+      refreshing = false
+      return
+    end
+    Sbar.exec("/usr/sbin/ipconfig getsummary " .. device .. " 2>/dev/null", function(result)
+      refreshing = false
+      local summary = result or ""
+      local link = (summary:match("\n%s*LinkStatusActive%s*:%s*(%w+)") or ""):lower()
+      connected = link == "true" or link == "1" or summary:match("\n%s*SSID%s*:[ \t]*[^\r\n]+") ~= nil
+      paint()
     end)
-    Sbar.exec("ipconfig getsummary en0 | awk -F ' SSID : '  '/ SSID : / {print $2}'", function(result)
-      ssid:set({ label = result })
-    end)
-    Sbar.exec("networksetup -getinfo Wi-Fi | awk -F 'Subnet mask: ' '/^Subnet mask: / {print $2}'", function(result)
-      mask:set({ label = result })
-    end)
-    Sbar.exec("networksetup -getinfo Wi-Fi | awk -F 'Router: ' '/^Router: / {print $2}'", function(result)
-      router:set({ label = result })
-    end)
+  end
+
+  if device then
+    read_summary()
   else
-    hide_details()
+    Sbar.exec("/usr/sbin/networksetup -listallhardwareports 2>/dev/null", function(result)
+      local ports = result or ""
+      device = ports:match("Hardware Port: Wi%-Fi\nDevice: (en%d+)") or ports:match("Hardware Port: AirPort\nDevice: (en%d+)")
+      read_summary()
+    end)
   end
 end
 
-wifi:subscribe("mouse.clicked", toggle_details)
-wifi_bracket:subscribe("mouse.exited", hide_details)
-
-local function copy_label_to_clipboard(env)
-  local label = Sbar.query(env.NAME).label.value
-  Sbar.exec("echo \"" .. label .. "\" | pbcopy")
-  Sbar.set(env.NAME, { label = { string = icons.clipboard, align="center" } })
-  Sbar.delay(1, function()
-    Sbar.set(env.NAME, { label = { string = label, align = "right" } })
-  end)
-end
-
-ssid:subscribe("mouse.clicked", copy_label_to_clipboard)
-hostname:subscribe("mouse.clicked", copy_label_to_clipboard)
-ip:subscribe("mouse.clicked", copy_label_to_clipboard)
-mask:subscribe("mouse.clicked", copy_label_to_clipboard)
-router:subscribe("mouse.clicked", copy_label_to_clipboard)
+-- shortcut: the native Wi-Fi event can be silent on recent macOS, so check every 30 seconds.
+wifi:subscribe({ "forced", "routine", "wifi_change", "system_woke" }, refresh)
+wifi:subscribe("theme_changed", paint)
