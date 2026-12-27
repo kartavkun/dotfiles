@@ -1,182 +1,84 @@
-# My dotfiles for Arch Linux, NixOS and macOS
-Dotfiles and a bash script for easier setup of my personal environment
+# dotfiles
 
-## Configuration layout
+**Русский** · [English](README.en.md) · [Установка](#установка)
 
-Each application is a GNU Stow package. For example,
-`nvim/.config/nvim` is linked to `~/.config/nvim`, and
-`scripts/.local/bin/toggle-ipad` is linked to `~/.local/bin/toggle-ipad`.
+Один десктоп, один MacBook Air M1 и три системы. Под NixOS я использую Hyprland и свою оболочку на Quickshell, под macOS — yabai, skhd и SketchyBar. Везде работаю в Kitty, Zsh, tmux и Neovim.
 
-Neovim uses one configuration with the built-in `vim.pack` manager and requires
-Neovim 0.12 or newer. Plugin revisions are tracked in `nvim-pack-lock.json`.
-Install Neovim and its external tools using the system package manager.
+![Десктоп bashka с Hyprland, Quickshell и открытым терминалом Kitty](screenshots/bashka.png)
 
-To link an existing checkout without installing packages:
+| Профиль | Система | Особенности |
+|---|---|---|
+| [`bashka`](nixos/hosts/bashka) | NixOS · `x86_64-linux` | Ядро Zen, два монитора |
+| [`raptiloide`](nixos/hosts/raptiloide) | [NixOS на MacBook](nixos.png) · `aarch64-linux` | Asahi Linux, [патч клавиатуры](nixos/hosts/raptiloide/macbook-air-m1-keyboard.patch), жесты трекпада |
+| [`MacBookAir`](darwin/hosts/MacBookAir) | [macOS](macos-demo.png) · `aarch64-darwin` | nix-darwin, nix-homebrew и приложения из App Store |
 
-```bash
-./link.sh --simulate
-./link.sh
+## Hyprland + Quickshell
+
+`Super+R` или `Alt+Space` открывает [поиск](screenshots/launcher.png). В общей строке можно посчитать `1920/3` или ввести `100 USD` для конвертации валют. Повторное нажатие клавиш выбранного режима возвращает общий поиск.
+
+| `Alt+1` Приложения | `Alt+2` Файлы | `Alt+3` Буфер обмена |
+|:---:|:---:|:---:|
+| ![Запуск приложений](screenshots/apps.png) | ![Поиск файлов и папок](screenshots/files.png) | ![История буфера с миниатюрами](screenshots/clipboard.png) |
+
+[Quickshell](quickshell/.config/quickshell) показывает лимиты Codex и Claude, календарь и [уведомления](screenshots/notification.png). Чтобы увидеть лимиты, войдите в Codex CLI и Claude Code.
+
+<p align="center">
+  <img src="screenshots/codex.png" width="36%" alt="Остаток лимитов Codex за пять часов и неделю">
+  <img src="screenshots/claude.png" width="36%" alt="Лимиты Claude и время их сброса">
+  <img src="screenshots/calendar.png" width="24%" alt="Календарь из панели Quickshell">
+</p>
+
+[Тема](scripts/.config/scripts/rice-theme.sh) меняется по местному времени. В 07:00 включается Monokai Pro Light Sun, в 19:00 — Monokai Classic.
+
+- `Super+Enter` открывает Kitty, `Super+F` — Zen, `Super+T` — Nemo.
+- `Alt+Shift+1/2/3` делает снимок монитора, области или активного окна.
+- `Super+I` включает и выключает [виртуальный экран iPad](scripts/.local/bin/toggle-ipad) для Sunshine и Moonlight.
+
+[Все сочетания Hyprland](hypr/.config/hypr/hyprcfgs/keybinds.lua) · [Раскладка мониторов](hypr/.config/hypr/hyprcfgs/hosts) · [Сочетания macOS](skhd/.config/skhd/skhdrc)
+
+## Установка
+
+Понадобятся Git и уже установленная NixOS с включёнными `nix-command` и `flakes` либо macOS с Nix. На macOS сначала установите инструменты разработчика (`xcode-select --install`) и войдите в App Store.
+
+```sh
+git clone https://github.com/kartavkun/dotfiles.git ~/.dotfiles
+cd ~/.dotfiles
 ```
 
-Stow reports conflicts with existing files before linking. Back up existing
-configuration directories and scripts before replacing them with repository
-links. The installer uses the existing checkout as-is; update it explicitly
-with Git when local changes have been saved.
+Выберите свою систему, затем подключите пользовательские конфиги.
 
-## macOS на Apple Silicon
+### [NixOS](nixos/flake.nix)
 
-Профиль MacBook Air находится в `darwin/`. Он рассчитан на пользователя
-`kartavkun`. Имена flake `MacBookAir` и `MacBook-Air-kartavkun` указывают
-на один профиль. Узнать текущее имя можно командой `scutil --get LocalHostName`.
+Перед сборкой замените `hardware-configuration.nix` в [профиле](nixos/hosts) своим файлом из `/etc/nixos`. Проверьте загрузчик, `system.stateVersion` и [дополнительные диски](nixos/hosts/bashka/filesystems.nix) у `bashka`. Замените `kartavkun` в настройках пользователя, [Nixcord](nixos/modules/desktop.nix) и [FlClashX](nixos/modules/flclashx.nix), а также [данные Git](nixos/configuration.nix).
 
-На чистой macOS установите Xcode Command Line Tools, войдите в Mac App Store
-и запустите `bash install.sh` из репозитория или используйте команду ниже.
-Скрипт использует существующую установку Nix, если она доступна. Для первого
-запуска он собирает `darwin-rebuild` из закреплённого flake. nix-homebrew
-настраивает Homebrew при активации. GNU Stow подключает пользовательские файлы.
+Для `raptiloide` нужен загрузочный раздел Asahi с прошивкой. [Служба remember-boot-os](nixos/hosts/raptiloide/remember-boot-os.nix) при старте выбирает `UEFI boot` для последующих загрузок. [Патч](nixos/hosts/raptiloide/keyboard.nix) делает левый Option клавишей Super, обе Command — Alt, а Fn — вторым Ctrl.
 
-```bash
-nix build --no-link --dry-run "path:$HOME/.dotfiles/darwin#darwinConfigurations.MacBookAir.system"
-nix build --no-link "path:$HOME/.dotfiles/darwin#darwinConfigurations.MacBookAir.system"
-sudo /run/current-system/sw/bin/darwin-rebuild switch \
-  --flake "path:$HOME/.dotfiles/darwin#$(scutil --get LocalHostName)"
+Оба профиля запускают Sunshine при входе в Hyprland и [открывают порты для трансляции](nixos/modules/sunshine.nix).
+
+Для десктопа оставьте `host=bashka`, для MacBook укажите `host=raptiloide`.
+
+```sh
+host=bashka
+flake="path:$HOME/.dotfiles/nixos#$host"
+nixos-rebuild build --no-link --flake "$flake" &&
+  sudo nixos-rebuild switch --flake "$flake"
 ```
 
-В Zsh команда `drs` запускает ту же активацию. Модуль `cli.nix` задаёт CLI,
-`desktop.nix` — приложения и шрифты, `homebrew.nix` — пакеты Homebrew и App
-Store. Приложения Nix доступны в `/Applications/Nix Apps`. `mise` по-прежнему
-подключает версии инструментов, указанные в проектах. Нативный Xcode
-используется через `xcode-select` и `xcrun`.
+### [macOS](darwin/flake.nix)
 
-Yabai, skhd и SketchyBar запускаются как сервисы nix-darwin и читают конфиги,
-которые подключает Stow. При переходе с Homebrew остановите старые LaunchAgents
-перед активацией и при необходимости подтвердите доступ в настройках macOS.
-OBS, DistroAV и LibNDI остаются в Homebrew. Для SSHFS из Nix нужен macFUSE.
-Файлы настроек можно предварительно проверить командой `./link.sh --simulate`.
+Укажите свою учётную запись в [`system.primaryUser`](darwin/hosts/MacBookAir/default.nix) и проверьте [список приложений](darwin/modules/homebrew.nix). При первом запуске используйте `darwin-rebuild` из собранной системы.
 
-## NixOS
-
-Edit the flake under `~/.dotfiles/nixos` as your regular user. NixOS can use
-this directory directly through `--flake`, so it needs no links in `/etc/nixos`.
-
-- `nixos/flake.nix` pins external inputs and lists the available hosts.
-- `nixos/configuration.nix` defines the shared base system.
-- `nixos/hosts/raptiloide/` selects modules and contains the Asahi machine's
-  hardware, keyboard, boot, and user settings.
-- `nixos/hardware/apple-silicon-support/` contains the Asahi hardware modules.
-- `nixos/modules/` contains CLI tools, the Hyprland desktop, FlClashX, Sunshine,
-  and Zen Browser. Each host selects its modules in `imports`. To add an external flake,
-  declare its input in `flake.nix` and use it from the relevant local module.
-
-Build from the checkout, then activate the system and link the user dotfiles.
-The `path:` prefix makes new local modules available before they are added to Git.
-
-```bash
-nixos-rebuild build --flake "path:$HOME/.dotfiles/nixos#raptiloide"
-sudo nixos-rebuild switch --flake "path:$HOME/.dotfiles/nixos#raptiloide"
-~/.dotfiles/link.sh --simulate
-~/.dotfiles/link.sh
+```sh
+flake="path:$HOME/.dotfiles/darwin"
+system=$(nix --extra-experimental-features 'nix-command flakes' build \
+  --no-link --print-out-paths "$flake#darwinConfigurations.MacBookAir.system") &&
+  sudo "$system/sw/bin/darwin-rebuild" switch --flake "$flake#MacBookAir"
 ```
 
-For a new NixOS machine, add its host directory and generated
-`hardware-configuration.nix`, select the shared modules, then register the host
-under `nixosConfigurations` in `flake.nix`.
+Если хотите такое же оформление терминала и подсказки, отдельно установите Oh My Zsh и плагины из [`.zshrc`](zsh/.zshrc).
 
-## Quickshell bar
+### Пользовательские конфиги
 
-On Linux, `./link.sh` links the bar to `~/.config/quickshell`. The NixOS
-desktop module installs Quickshell. Hyprland launches it on the next login. Run
-`quickshell` from Hyprland to preview it in the current session after closing
-any running Waybar instance.
+GNU Stow уже входит в обе конфигурации. Из корня репозитория запустите [`./link.sh --simulate`](link.sh) без `sudo`. Сохраните копии конфликтующих файлов и уберите их с пути будущих ссылок. На Linux [скрипт темы](scripts/.config/scripts/rice-theme.sh) также перезаписывает настройки GTK и Qt при входе.
 
-The bar follows the desktop portal’s color scheme. It uses the same
-Monokai Classic and Light Sun base colors as Kitty and Neovim. With the GTK
-portal, run `dconf write /org/gnome/desktop/interface/color-scheme "'prefer-dark'"`
-to preview dark mode or substitute `prefer-light` for light mode.
-
-## Desktop appearance
-
-On Hyprland, the user timer applies Monokai Pro Light Sun at 07:00 and
-Monokai Classic at 19:00 in local time. The current mode is also applied on
-login. GTK 3 uses adw-gtk3, GTK 4/libadwaita gets matching CSS colors, and
-Qt Widgets use Fusion with Monokai palettes from qt5ct and qt6ct. The
-script also publishes the mode through dconf for the desktop portal.
-
-The `raptiloide` flake includes adw-gtk3, Quickshell, and the Qt integration.
-After deploying it, rebuild and log back into Hyprland.
-Run `~/.config/scripts/rice-theme.sh dark` or use
-`light` to preview either mode. Use `auto` to reapply the current schedule.
-Some applications need to be reopened to reload their toolkit palette.
-
-## Linux desktop and iPad
-
-Both Linux systems use `hypr/.config/hypr/hyprland.lua`. The shared modules
-are in `hyprcfgs/`, and `hyprcfgs/monitors.lua` selects the hardware profile.
-`raptiloide` uses the MacBook display, trackpad, and brightness keys. Arch
-uses the desktop HDMI layout and mouse settings. Outputs without a specific
-rule use their preferred mode and automatic placement.
-
-Hyprland exports the display environment at login, and D-Bus starts the
-packaged desktop portal services on demand. After updating on Arch, log back
-into Hyprland before testing screen sharing.
-
-`Super+I` runs `toggle-ipad` to create or remove a headless output named `ipad`.
-Create the output before starting a Desktop stream in Moonlight on the iPad.
-Sunshine selects `ipad` for capture. For the first connection, add the Linux
-host in Moonlight and enter the pairing PIN in the Sunshine web UI on the host
-at `https://localhost:47990`.
-
-Stow links only `~/.config/sunshine/sunshine.conf`. The surrounding directory
-holds machine-local credentials, pairing state, app entries, and logs.
-The `raptiloide` flake opens the Sunshine streaming ports. On Arch with a
-firewall enabled, allow those ports for clients on your local network.
-
-## Arch Linux
-![alt](linux.png)
-
-## NixOS on MacBook Air
-![NixOS Hyprland desktop](nixos.png)
-
-### Dependencies
-- **WM:** Wayland Compositor[Hyprland](https://hyprland.org)
-- **Bar:** [Quickshell](https://quickshell.org)
-- **Terminal:** [kitty](https://github.com/kovidgoyal/kitty)
-- **Fonts:** [Nerd Fonts](https://github.com/ryanoasis/nerd-fonts)
-- **Music Streaming Service:** [Spotify](https://spotify.com)
-- **File manager:** [Nemo](https://github.com/linuxmint/nemo)
-- **Video player:** [mpv](https://mpv.io)
-- **Text Editor:** [Neovim](https://neovim.io)
-- **Messengers:** [Telegram](https://desktop.telegram.org/) and [Discord](https://discord.com)
-
-### Installation
-Run this command:
-```
-bash <(curl -fsSL https://raw.githubusercontent.com/kartavkun/dotfiles/main/install.sh)
-``` 
-
-### Binds
-`SUPER = Windows key`
-- **Main binds:**
-```
-SUPER + Enter - Open Terminal
-SUPER + Q - Close active program
-SUPER + R - Open Application Launcher
-SUPER + SHIFT + L - Open Power menu
-LAlt + Space - Open the configured menu
-SUPER + SHIFT+A - Clear Clipboard
-SUPER + F - Open Browser
-SUPER + T - Open file manager
-SUPER + V - Make floating mode to active program (Like window)
-SUPER + M - Fullscreen mode to active window
-SUPER + Tab - Change workspace (1st to 2nd, 2nd to 3rd, etc.) with active program
-SUPER + Shift+Tab - Change workspace (3rd to 2nd, 2nd to 1st, etc.) with active program
-SUPER + Space - Change keyboard layout (Russian and English)
-SUPER + I - Toggle the virtual iPad display
-```
-
-- **Screenshot binds:**
-```
-ALT + SHIFT + 1 - Screenshot whole screen
-ALT + SHIFT + 2 - Screenshot a region
-ALT + SHIFT + 3 - Screenshot a window
-```
+Выполните `./link.sh` и войдите в систему заново. Для пересборки в Zsh используйте [`nrs` на NixOS и `drs` на macOS](zsh/.zshaliases). Имя профиля берётся из `hostname -s` или `scutil --get LocalHostName` соответственно (`MacBookAir` или `MacBook-Air-kartavkun`).
