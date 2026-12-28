@@ -13,8 +13,6 @@ hl.on("hyprland.start", function()
         "systemctl --user start rice-theme.timer rice-theme.service",
         "hyprpaper",
         "hypridle",
-        "blueman-applet",
-        "nm-applet",
         "pamixer",
         home .. "/.config/autostart/libinput-gestures.desktop",
         "wl-clipboard-history -t",

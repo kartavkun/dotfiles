@@ -16,6 +16,7 @@ PanelWindow {
     required property Appearance theme
     required property CodexUsage codexUsage
     required property ClaudeUsage claudeUsage
+    required property Network network
     required property date date
     required property string keyboardLayout
 
@@ -258,6 +259,42 @@ PanelWindow {
                     theme: bar.theme
                     codexUsage: bar.codexUsage
                     claudeUsage: bar.claudeUsage
+                }
+            }
+
+            StatusButton {
+                id: networkButton
+                theme: bar.theme
+                glyph: bar.network.wired ? "󰈀" : bar.network.wireless ? "󰤨" : "󰤭"
+                highlighted: networkMenu.visible
+                indicatorActive: bar.network.wired !== null || bar.network.wireless !== null
+                Accessible.name: "Network"
+                Accessible.description: bar.network.status
+                onClicked: networkMenu.visible = !networkMenu.visible
+
+                NetworkMenu {
+                    id: networkMenu
+                    trigger: networkButton
+                    theme: bar.theme
+                    network: bar.network
+                }
+            }
+
+            StatusButton {
+                id: bluetoothButton
+                theme: bar.theme
+                visible: bluetoothMenu.adapter !== null
+                glyph: !indicatorActive ? "󰂲" : bluetoothMenu.hasConnection ? "󰂱" : "󰂯"
+                highlighted: bluetoothMenu.visible
+                indicatorActive: bluetoothMenu.adapter?.enabled ?? false
+                Accessible.name: "Bluetooth"
+                Accessible.description: bluetoothMenu.status
+                onClicked: bluetoothMenu.visible = !bluetoothMenu.visible
+
+                BluetoothMenu {
+                    id: bluetoothMenu
+                    trigger: bluetoothButton
+                    theme: bar.theme
                 }
             }
 

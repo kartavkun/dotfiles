@@ -35,6 +35,10 @@ ShellRoot {
         id: claudeUsageModel
     }
 
+    Network {
+        id: networkModel
+    }
+
     SystemClock {
         id: clock
         precision: SystemClock.Minutes
@@ -84,6 +88,7 @@ ShellRoot {
             theme: appearance
             codexUsage: codexUsageModel
             claudeUsage: claudeUsageModel
+            network: networkModel
             date: clock.date
             keyboardLayout: shell.keyboardLayout
         }

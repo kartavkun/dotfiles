@@ -7,7 +7,6 @@
   ];
 
   programs.hyprland.enable = true;
-  programs.nm-applet.enable = true;
   programs.localsend.enable = true;
   programs.dconf.enable = true;
 

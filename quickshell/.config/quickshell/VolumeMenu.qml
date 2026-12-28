@@ -15,7 +15,8 @@ PopupWindow {
 
     readonly property PwNode sink: Pipewire.defaultAudioSink
     readonly property PwNode source: Pipewire.defaultAudioSource
-    readonly property var outputs: visible ? Pipewire.nodes.values.filter(node => node.audio && node.isSink && !node.isStream) : []
+    readonly property var outputs: visible ? Pipewire.nodes.values.filter(node => node?.audio && node.isSink && !node.isStream) : []
+    readonly property var inputs: visible ? Pipewire.nodes.values.filter(node => node?.audio && !node.isSink && !node.isStream) : []
 
     visible: false
     anchor.item: trigger
@@ -164,58 +165,73 @@ PopupWindow {
             spacing: 11
             Keys.onEscapePressed: menu.visible = false
 
-            VolumeControl {
-                visible: menu.outputAudio !== null
-                audio: menu.outputAudio
-                label: "Output volume"
-                icon: "󰕾"
-                mutedIcon: "󰝟"
-            }
+            Repeater {
+                model: ["output", "input"]
 
-            MenuText {
-                visible: !menu.outputs.length && !menu.outputAudio
-                text: Pipewire.ready ? "No audio output available" : "Connecting to PipeWire…"
-                color: menu.theme.muted
-            }
+                ColumnLayout {
+                    id: section
+                    required property string modelData
+                    readonly property bool input: modelData === "input"
+                    readonly property var devices: input ? menu.inputs : menu.outputs
+                    readonly property PwNode currentDevice: input ? menu.source : menu.sink
 
-            ColumnLayout {
-                Layout.fillWidth: true
-                visible: menu.outputs.length > 0
-                spacing: 6
-
-                MenuText {
-                    text: "Output device"
-                    color: menu.theme.muted
-                }
-
-                ListView {
-                    id: outputList
                     Layout.fillWidth: true
-                    Layout.preferredHeight: Math.min(4, count) * 34
-                    model: menu.outputs
-                    clip: true
-                    boundsBehavior: Flickable.StopAtBounds
-                    spacing: 4
-                    ScrollBar.vertical: ScrollBar {}
+                    spacing: 11
 
-                    delegate: MenuButton {
-                        required property PwNode modelData
-                        width: outputList.width - (outputList.count > 4 ? 10 : 0)
-                        height: 30
-                        selected: modelData === menu.sink
-                        text: modelData.description || modelData.nickname || modelData.name
-                        Accessible.description: selected ? "Current output device" : "Set as output device"
-                        onClicked: Pipewire.preferredDefaultAudioSink = modelData
+                    VolumeControl {
+                        visible: audio !== null
+                        audio: section.input ? (menu.source?.ready ? menu.source.audio : null) : menu.outputAudio
+                        label: section.input ? "Microphone" : "Output volume"
+                        icon: section.input ? "󰍬" : "󰕾"
+                        mutedIcon: section.input ? "󰍭" : "󰝟"
+                    }
+
+                    MenuText {
+                        visible: !section.input && !menu.outputs.length && !menu.outputAudio
+                        text: Pipewire.ready ? "No audio output available" : "Connecting to PipeWire…"
+                        color: menu.theme.muted
+                    }
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        visible: list.count > 0
+                        spacing: 6
+
+                        MenuText {
+                            text: section.input ? "Input device" : "Output device"
+                            color: menu.theme.muted
+                        }
+
+                        ListView {
+                            id: list
+                            Layout.fillWidth: true
+                            Layout.preferredHeight: Math.min(4, count) * 34
+                            model: section.devices
+                            clip: true
+                            boundsBehavior: Flickable.StopAtBounds
+                            spacing: 4
+                            ScrollBar.vertical: ScrollBar {}
+
+                            delegate: MenuButton {
+                                required property PwNode modelData
+                                width: list.width - (list.count > 4 ? 10 : 0)
+                                height: 30
+                                selected: modelData !== null && modelData === section.currentDevice
+                                enabled: modelData !== null
+                                text: modelData?.description || modelData?.nickname || modelData?.name || ""
+                                Accessible.description: (selected ? "Current " : "Set as ") + section.modelData + " device"
+                                onClicked: {
+                                    if (!modelData)
+                                        return;
+                                    if (section.input)
+                                        Pipewire.preferredDefaultAudioSource = modelData;
+                                    else
+                                        Pipewire.preferredDefaultAudioSink = modelData;
+                                }
+                            }
+                        }
                     }
                 }
-            }
-
-            VolumeControl {
-                visible: audio !== null
-                audio: menu.source?.ready ? menu.source.audio : null
-                label: "Microphone"
-                icon: "󰍬"
-                mutedIcon: "󰍭"
             }
 
             Rectangle {
