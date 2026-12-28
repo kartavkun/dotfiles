@@ -1,5 +1,8 @@
 { pkgs, inputs, ... }:
 
+let
+  cursorTheme = "macOS";
+in
 {
 
   imports = [
@@ -9,6 +12,12 @@
   programs.hyprland.enable = true;
   programs.localsend.enable = true;
   programs.dconf.enable = true;
+
+  xdg.icons.fallbackCursorThemes = [ cursorTheme ];
+  environment.sessionVariables = {
+    XCURSOR_THEME = cursorTheme;
+    XCURSOR_SIZE = "24";
+  };
 
   services.displayManager.ly.enable = true;
   services.gnome.gnome-keyring.enable = true;
@@ -55,6 +64,7 @@
 
   environment.systemPackages = with pkgs; [
     adw-gtk3
+    apple-cursor
     blueman
     chromium
     cliphist

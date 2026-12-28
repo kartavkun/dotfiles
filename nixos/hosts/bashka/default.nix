@@ -38,10 +38,6 @@
     packages = [ pkgs.tree ];
   };
 
-  environment.systemPackages = [
-    pkgs.apple-cursor
-  ];
-
   programs.throne.enable = true;
   programs.throne.tunMode.enable = true;
 

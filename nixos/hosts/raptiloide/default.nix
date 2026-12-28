@@ -34,7 +34,6 @@
   };
 
   environment.systemPackages = [
-    pkgs.apple-cursor
     pkgs.brightnessctl
   ];
 
