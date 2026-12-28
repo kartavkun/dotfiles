@@ -19,6 +19,11 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     WlrLayershell.namespace: "power-menu"
 
+    FileView {
+        id: hostname
+        path: "/proc/sys/kernel/hostname"
+    }
+
     IpcHandler {
         target: "powermenu"
 
@@ -74,9 +79,10 @@ PanelWindow {
                     { label: "Poweroff", action: "poweroff", critical: true },
                     { label: "Reboot", action: "reboot", critical: true },
                     { label: "Lock", action: "lock", critical: false },
-                    { label: "macOS reboot", action: "macos-reboot", critical: false },
+                    hostname.text().trim() === "raptiloide" &&
+                        { label: "Reboot MacOS", action: "macos-reboot", critical: false },
                     { label: "Leave from Hyprland", action: "logout", critical: true }
-                ]
+                ].filter(Boolean)
 
                 delegate: Rectangle {
                     id: button
