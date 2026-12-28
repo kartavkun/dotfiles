@@ -42,7 +42,7 @@ for i = 1, MAX_WS do
       padding_right = 2,
       icon = { drawing = false },
       label = { drawing = false },
-      background = { drawing = true, image = { scale = 0.47 } },
+      background = { drawing = true, image = { scale = 0.70 } },
     })
     app:subscribe("mouse.clicked", click)
     apps[j] = app
@@ -61,7 +61,7 @@ for i = 1, MAX_WS do
     slot.active = active
     paint_number(slot)
     for j in pairs(slot.shown) do
-      apps[j]:set({ background = { image = { scale = active and 0.57 or 0.47 } } })
+      apps[j]:set({ background = { image = { scale = active and 0.85 or 0.70 } } })
     end
   end)
 end
@@ -104,7 +104,7 @@ local function refresh()
         if slot.shown[j] ~= apps[j] then
           item:set(apps[j] and {
             drawing = true,
-            background = { image = { string = "app." .. apps[j], scale = slot.active and 0.57 or 0.47 } },
+            background = { image = { string = "app." .. apps[j], scale = slot.active and 0.85 or 0.70 } },
           } or { drawing = false })
         end
       end

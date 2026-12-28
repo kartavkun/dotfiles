@@ -54,7 +54,7 @@ local function make_app(i, j)
         padding_right = 2,
         background    = {
             drawing = true,
-            image   = { scale = 0.47 },
+            image   = { scale = 0.70 },
         },
     })
 end
@@ -110,7 +110,7 @@ local function paint(ws, slot)
             item:set({
                 drawing    = true,
                 background = {
-                    image = { string = "app." .. app, scale = active and 0.57 or 0.47 },
+                    image = { string = "app." .. app, scale = active and 0.85 or 0.70 },
                 },
             })
         else
