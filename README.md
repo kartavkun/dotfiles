@@ -36,6 +36,10 @@
 
 [Все сочетания Hyprland](hypr/.config/hypr/hyprcfgs/keybinds.lua) · [Раскладка мониторов](hypr/.config/hypr/hyprcfgs/hosts) · [Сочетания macOS](skhd/.config/skhd/skhdrc)
 
+## macOS
+
+![Рабочий стол macOS с yabai, skhd и SketchyBar](macos-demo.png)
+
 ## Установка
 
 Понадобятся Git и уже установленная NixOS с включёнными `nix-command` и `flakes` либо macOS с Nix. На macOS сначала установите инструменты разработчика (`xcode-select --install`) и войдите в App Store.

@@ -36,6 +36,10 @@ The [theme](scripts/.config/scripts/rice-theme.sh) switches to Monokai Pro Light
 
 [All Hyprland shortcuts](hypr/.config/hypr/hyprcfgs/keybinds.lua) · [Monitor layouts](hypr/.config/hypr/hyprcfgs/hosts) · [macOS shortcuts](skhd/.config/skhd/skhdrc)
 
+## macOS
+
+![macOS desktop with yabai, skhd and SketchyBar](macos-demo.png)
+
 ## Setup
 
 You’ll need Git and either NixOS with `nix-command` and `flakes` enabled or macOS with Nix. On macOS, install the Xcode Command Line Tools (`xcode-select --install`) and sign in to the App Store first.
