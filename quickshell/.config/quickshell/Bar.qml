@@ -298,6 +298,10 @@ PanelWindow {
                 }
             }
 
+            MediaWidget {
+                theme: bar.theme
+            }
+
             BarLabel {
                 id: audio
                 text: !bar.outputAudio ? "󰝟 —" : bar.outputAudio.muted ? "󰝟 Muted" : "󰕾 " + Math.round(bar.outputAudio.volume * 100) + "%"

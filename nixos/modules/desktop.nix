@@ -66,7 +66,7 @@ in
     adw-gtk3
     apple-cursor
     blueman
-    chromium
+    (chromium.override { enableWideVine = true; })
     cliphist
     hyprpaper
     hyprpolkitagent

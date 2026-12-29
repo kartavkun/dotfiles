@@ -6,6 +6,7 @@
     ../../modules/cli.nix
     ../../modules/desktop.nix
     ../../modules/flclashx.nix
+    ../../modules/spotify.nix
     ../../modules/sunshine.nix
     ../../modules/zen-browser.nix
     ../../modules/zapret.nix
