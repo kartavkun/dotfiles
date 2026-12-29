@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+state="$HOME/.cache/hypr-monitor-mode"
+mode="$(cat "$state" 2>/dev/null || echo single)"
+
+if [[ "$mode" == "single" ]]; then
+    mode="dual"
+else
+    mode="single"
+fi
+
+mkdir -p "$HOME/.cache"
+printf '%s\n' "$mode" > "$state"
+
+hyprctl eval "require('hyprcfgs.hosts.bashka').apply('$mode')"
+
+if [[ "$mode" == "single" ]] && ! hyprctl monitors | grep -q '^Monitor ipad ('; then
+    hyprctl output create headless ipad
+fi

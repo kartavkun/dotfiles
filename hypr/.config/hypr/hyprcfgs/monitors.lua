@@ -6,11 +6,14 @@ if hostname_file then
     hostname_file:close()
 end
 
-local ipad_position = "auto"
-if hostname == "raptiloide" then
-    ipad_position = require("hyprcfgs.hosts.raptiloide")
-elseif hostname == "bashka" then
-    ipad_position = require("hyprcfgs.hosts.bashka")
-end
+if hostname == "bashka" then
+    local bashka = require("hyprcfgs.hosts.bashka")
+    bashka.apply(bashka.current_mode())
+else
+    local ipad_position = "auto"
+    if hostname == "raptiloide" then
+        ipad_position = require("hyprcfgs.hosts.raptiloide")
+    end
 
-hl.monitor({ output = "ipad", mode = "1920x1440@60", position = ipad_position, scale = 1 })
+    hl.monitor({ output = "ipad", mode = "1920x1440@60", position = ipad_position, scale = 1 })
+end

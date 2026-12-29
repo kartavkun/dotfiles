@@ -17,9 +17,6 @@
 
     zapret-discord-youtube.url = "github:kartavkun/zapret-discord-youtube";
     zapret-discord-youtube.inputs.nixpkgs.follows = "nixpkgs";
-
-    spotifast.url = "github:crmne/spotifast";
-    spotifast.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs = inputs: {
