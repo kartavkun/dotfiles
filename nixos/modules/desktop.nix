@@ -2,6 +2,32 @@
 
 let
   cursorTheme = "macOS";
+  airpodsd = pkgs.rustPlatform.buildRustPackage {
+    pname = "airpodsd";
+    version = "0.1.0-unstable";
+
+    src = pkgs.fetchFromGitHub {
+      owner = "r58Playz";
+      repo = "airpodsd";
+      rev = "b1d2ae790a2349fcb274f182fca225c0ca45e167";
+      hash = "sha256-c29eaV8mq38jZVkko4UYJiWdRiyudIliujGhLnOxuJs=";
+    };
+
+    cargoHash = "sha256-pfpM3rpA7fdjUnRjNGUnqqbpQ8KRgCE1PJg5Y1A2YiQ=";
+    nativeBuildInputs = [ pkgs.pkg-config ];
+    buildInputs = [ pkgs.dbus pkgs.bluez ];
+
+    # BlueZ may lack BLE advertisement monitoring while connected battery reports still work.
+    postPatch = ''
+      substituteInPlace src/daemon.rs \
+        --replace-fail 'x = &mut ble => x.context("failed to join ble").flatten()?,' \
+        'x = &mut ble => {
+          if let Err(error) = x.context("failed to join ble").flatten() {
+            log::warn!("BLE advertisement monitoring stopped: {error:#}");
+          }
+        },'
+    '';
+  };
 in
 {
 
@@ -24,6 +50,17 @@ in
   services.gvfs.enable = true;
   hardware.bluetooth.enable = true;
   services.blueman.enable = true;
+  systemd.user.services.airpodsd = {
+    description = "AirPods battery provider for BlueZ";
+    wantedBy = [ "default.target" ];
+    serviceConfig = {
+      ExecStart = "${airpodsd}/bin/airpodsd daemon %S/airpodsd/keystore";
+      StateDirectory = "airpodsd";
+      StateDirectoryMode = "0700";
+      Restart = "on-failure";
+      RestartSec = "5s";
+    };
+  };
   security.pam.services.hyprlock = { };
   security.pam.services.ly.enableGnomeKeyring = true;
   security.polkit.enable = true;

@@ -92,6 +92,7 @@ PopupWindow {
     component MenuButton: Button {
         id: button
         property bool selected: false
+        property string batteryText: ""
 
         implicitHeight: 32
         leftPadding: 9
@@ -104,11 +105,29 @@ PopupWindow {
             border.color: button.visualFocus || button.selected ? menu.theme.accent : "transparent"
         }
 
-        contentItem: MenuText {
-            text: button.text
-            color: button.selected ? menu.theme.accent : button.enabled ? menu.theme.foreground : menu.theme.muted
-            elide: Text.ElideRight
-            verticalAlignment: Text.AlignVCenter
+        contentItem: Item {
+            implicitWidth: label.implicitWidth + (battery.visible ? battery.implicitWidth + 8 : 0)
+            implicitHeight: label.implicitHeight
+
+            MenuText {
+                id: label
+                anchors.left: parent.left
+                anchors.right: battery.visible ? battery.left : parent.right
+                anchors.rightMargin: battery.visible ? 8 : 0
+                anchors.verticalCenter: parent.verticalCenter
+                text: button.text
+                color: button.selected ? menu.theme.accent : button.enabled ? menu.theme.foreground : menu.theme.muted
+                elide: Text.ElideRight
+            }
+
+            MenuText {
+                id: battery
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                visible: text.length > 0
+                text: button.batteryText
+                color: label.color
+            }
         }
     }
 
@@ -182,7 +201,8 @@ PopupWindow {
                         && (modelData.state === BluetoothDeviceState.Connected || modelData.state === BluetoothDeviceState.Disconnected)
                     text: !modelData ? "" : (known ? "" : "Pair · ") + (modelData.name || modelData.address)
                         + (known ? "  ·  " + (modelData.blocked ? "Blocked" : BluetoothDeviceState.toString(modelData.state)) : "")
-                        + (modelData.connected && modelData.batteryAvailable ? "  " + Math.round(modelData.battery * 100) + "%" : "")
+                    batteryText: modelData?.connected && modelData.batteryAvailable ? Math.round(modelData.battery * 100) + "%" : ""
+                    Accessible.name: batteryText ? text + " · " + batteryText : text
                     Accessible.description: enabled && known ? (selected ? "Disconnect device" : "Connect device") : ""
                     onClicked: {
                         if (modelData && known)
