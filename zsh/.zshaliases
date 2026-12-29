@@ -6,7 +6,7 @@ alias nv='nvim'
 alias v='nvim'
 
 if [[ -e /etc/NIXOS ]]; then
-  alias nrs='sudo nixos-rebuild switch --flake "path:$HOME/.dotfiles/nixos#$(hostname -s)"'
+  alias nrs='sudo nixos-rebuild switch --flake "$HOME/.dotfiles/nixos#$(hostname -s)"'
   alias delgens='sudo nix-env --profile /nix/var/nix/profiles/system --delete-generations old && sudo /nix/var/nix/profiles/system/bin/switch-to-configuration boot'
 
 	alias nix-edit='nvim ~/.dotfiles/nixos/'
@@ -21,7 +21,7 @@ if [[ "$OSTYPE" == darwin* ]]; then
     local host
     host="$(/usr/sbin/scutil --get LocalHostName)" || return
     sudo /run/current-system/sw/bin/darwin-rebuild switch \
-      --flake "path:$HOME/.dotfiles/darwin#$host" "$@"
+      --flake "$HOME/.dotfiles/darwin#$host" "$@"
   }
 
 	alias nix-edit='nvim ~/.dotfiles/darwin/'

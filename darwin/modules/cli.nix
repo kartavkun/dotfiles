@@ -31,7 +31,6 @@ in
     lazygit
     ripgrep
     sshs
-    stow
     tmux
     tree
     wget

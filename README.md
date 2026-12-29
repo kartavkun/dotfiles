@@ -49,11 +49,11 @@ git clone https://github.com/kartavkun/dotfiles.git ~/.dotfiles
 cd ~/.dotfiles
 ```
 
-Выберите свою систему, затем подключите пользовательские конфиги.
+[Home Manager](home.nix) применяет пользовательские настройки при переключении системы. Оставьте репозиторий в `~/.dotfiles`. Оба flake читают файлы из корня Git, поэтому добавляйте новые конфиги через `git add` перед сборкой. Префикс `path:` скроет общий `home.nix`.
 
 ### [NixOS](nixos/flake.nix)
 
-Перед сборкой замените `hardware-configuration.nix` в [профиле](nixos/hosts) своим файлом из `/etc/nixos`. Проверьте загрузчик, `system.stateVersion` и [дополнительные диски](nixos/hosts/bashka/filesystems.nix) у `bashka`. Замените `kartavkun` в настройках пользователя, [Nixcord](nixos/modules/desktop.nix) и [FlClashX](nixos/modules/flclashx.nix), а также [данные Git](nixos/configuration.nix).
+Перед сборкой замените `hardware-configuration.nix` в [профиле](nixos/hosts) своим файлом из `/etc/nixos`. Проверьте загрузчик, `system.stateVersion` и [дополнительные диски](nixos/hosts/bashka/filesystems.nix) у `bashka`. Замените `kartavkun` в настройках пользователя, [Home Manager](nixos/configuration.nix), [Nixcord](nixos/modules/desktop.nix) и [FlClashX](nixos/modules/flclashx.nix), а также [данные Git](nixos/configuration.nix).
 
 Для `raptiloide` нужен загрузочный раздел Asahi с прошивкой. [Служба remember-boot-os](nixos/hosts/raptiloide/remember-boot-os.nix) при старте выбирает `UEFI boot` для последующих загрузок. [Патч](nixos/hosts/raptiloide/keyboard.nix) делает левый Option клавишей Super, обе Command — Alt, а Fn — вторым Ctrl.
 
@@ -63,9 +63,14 @@ cd ~/.dotfiles
 
 ```sh
 host=bashka
-flake="path:$HOME/.dotfiles/nixos#$host"
-nixos-rebuild build --no-link --flake "$flake" &&
-  sudo nixos-rebuild switch --flake "$flake"
+flake="$HOME/.dotfiles/nixos#$host"
+nixos-rebuild build --no-link --flake "$flake"
+```
+
+При переходе со Stow [снимите старые ссылки](#переход-со-stow) после успешной сборки и до первого `switch`.
+
+```sh
+sudo nixos-rebuild switch --flake "$flake"
 ```
 
 ### [macOS](darwin/flake.nix)
@@ -73,16 +78,40 @@ nixos-rebuild build --no-link --flake "$flake" &&
 Укажите свою учётную запись в [`system.primaryUser`](darwin/hosts/MacBookAir/default.nix) и проверьте [список приложений](darwin/modules/homebrew.nix). При первом запуске используйте `darwin-rebuild` из собранной системы.
 
 ```sh
-flake="path:$HOME/.dotfiles/darwin"
+flake="$HOME/.dotfiles/darwin"
 system=$(nix --extra-experimental-features 'nix-command flakes' build \
-  --no-link --print-out-paths "$flake#darwinConfigurations.MacBookAir.system") &&
-  sudo "$system/sw/bin/darwin-rebuild" switch --flake "$flake#MacBookAir"
+  --no-link --print-out-paths "$flake#darwinConfigurations.MacBookAir.system")
+```
+
+При переходе со Stow [снимите старые ссылки](#переход-со-stow) после успешной сборки и до первого `switch`.
+
+```sh
+sudo "$system/sw/bin/darwin-rebuild" switch --flake "$flake#MacBookAir"
 ```
 
 Если хотите такое же оформление терминала и подсказки, отдельно установите Oh My Zsh и плагины из [`.zshrc`](zsh/.zshrc).
 
-### Пользовательские конфиги
+### Переход со Stow
 
-GNU Stow уже входит в обе конфигурации. Из корня репозитория запустите [`./link.sh --simulate`](link.sh) без `sudo`. Сохраните копии конфликтующих файлов и уберите их с пути будущих ссылок. На Linux [скрипт темы](scripts/.config/scripts/rice-theme.sh) также перезаписывает настройки GTK и Qt при входе.
+Выполните один раз из `~/.dotfiles` в Zsh или Bash без `sudo`. Проверьте список ссылок. Сохраните копии локальных файлов внутри каталогов Stow, особенно в `~/.local/bin`.
 
-Выполните `./link.sh` и войдите в систему заново. Для пересборки в Zsh используйте [`nrs` на NixOS и `drs` на macOS](zsh/.zshaliases). Имя профиля берётся из `hostname -s` или `scutil --get LocalHostName` соответственно (`MacBookAir` или `MacBook-Air-kartavkun`).
+```sh
+apps=(nvim kitty tmux zsh scripts)
+case "$(uname -s)" in
+  Linux)  apps+=(hypr quickshell sunshine systemd) ;;
+  Darwin) apps+=(zsh-darwin sketchybar skhd yabai) ;;
+esac
+stow --simulate --verbose --delete --no-folding -t "$HOME" "${apps[@]}"
+```
+
+Если список верный, снимите ссылки и вернитесь к команде `switch` для своей системы.
+
+```sh
+stow --delete --no-folding -t "$HOME" "${apps[@]}"
+```
+
+### После установки
+
+Войдите в систему заново. Правьте конфиги в репозитории и применяйте их через [`nrs` на NixOS или `drs` на macOS](zsh/.zshaliases). Neovim и `sunshine.conf` ссылаются прямо на рабочую копию, чтобы приложения могли их менять. Откат поколения не откатывает эти файлы.
+
+Home Manager оставляет локальные данные Sunshine на месте. На Linux [скрипт темы](scripts/.config/scripts/rice-theme.sh) перезаписывает настройки GTK и Qt при входе.

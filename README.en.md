@@ -49,11 +49,11 @@ git clone https://github.com/kartavkun/dotfiles.git ~/.dotfiles
 cd ~/.dotfiles
 ```
 
-Follow the section for your system, then link the user configuration.
+[Home Manager](home.nix) applies the user configuration during the system switch. Keep the checkout at `~/.dotfiles`. Both flakes read files from the Git root, so use `git add` for new configuration files before rebuilding. A `path:` prefix would hide the shared `home.nix`.
 
 ### [NixOS](nixos/flake.nix)
 
-Replace `hardware-configuration.nix` in the chosen [host directory](nixos/hosts) with your own file from `/etc/nixos`. Check the bootloader, `system.stateVersion` and the [extra mounts](nixos/hosts/bashka/filesystems.nix) on `bashka`. Replace `kartavkun` in the user account, [Nixcord](nixos/modules/desktop.nix) and [FlClashX](nixos/modules/flclashx.nix) settings, and update the [Git identity](nixos/configuration.nix).
+Replace `hardware-configuration.nix` in the chosen [host directory](nixos/hosts) with your own file from `/etc/nixos`. Check the bootloader, `system.stateVersion` and the [extra mounts](nixos/hosts/bashka/filesystems.nix) on `bashka`. Replace `kartavkun` in the user account, [Home Manager](nixos/configuration.nix), [Nixcord](nixos/modules/desktop.nix) and [FlClashX](nixos/modules/flclashx.nix) settings, and update the [Git identity](nixos/configuration.nix).
 
 `raptiloide` needs an Asahi boot partition with vendor firmware. At startup, [remember-boot-os](nixos/hosts/raptiloide/remember-boot-os.nix) sets `UEFI boot` as the default boot volume. The [keyboard patch](nixos/hosts/raptiloide/keyboard.nix) maps left Option to Super, both Command keys to Alt and Fn to a second Ctrl.
 
@@ -63,9 +63,14 @@ Use `host=bashka` on the desktop or `host=raptiloide` on the MacBook.
 
 ```sh
 host=bashka
-flake="path:$HOME/.dotfiles/nixos#$host"
-nixos-rebuild build --no-link --flake "$flake" &&
-  sudo nixos-rebuild switch --flake "$flake"
+flake="$HOME/.dotfiles/nixos#$host"
+nixos-rebuild build --no-link --flake "$flake"
+```
+
+If migrating from Stow, [unlink the old files](#migrating-from-stow) after a successful build and before the first `switch`.
+
+```sh
+sudo nixos-rebuild switch --flake "$flake"
 ```
 
 ### [macOS](darwin/flake.nix)
@@ -73,16 +78,40 @@ nixos-rebuild build --no-link --flake "$flake" &&
 Set [`system.primaryUser`](darwin/hosts/MacBookAir/default.nix) to your account name and review the [app list](darwin/modules/homebrew.nix). For the first activation, use the copy of `darwin-rebuild` in the system you just built.
 
 ```sh
-flake="path:$HOME/.dotfiles/darwin"
+flake="$HOME/.dotfiles/darwin"
 system=$(nix --extra-experimental-features 'nix-command flakes' build \
-  --no-link --print-out-paths "$flake#darwinConfigurations.MacBookAir.system") &&
-  sudo "$system/sw/bin/darwin-rebuild" switch --flake "$flake#MacBookAir"
+  --no-link --print-out-paths "$flake#darwinConfigurations.MacBookAir.system")
+```
+
+If migrating from Stow, [unlink the old files](#migrating-from-stow) after a successful build and before the first `switch`.
+
+```sh
+sudo "$system/sw/bin/darwin-rebuild" switch --flake "$flake#MacBookAir"
 ```
 
 On macOS, install Oh My Zsh and the plugins listed in [`.zshrc`](zsh/.zshrc) separately if you want the prompt and suggestions.
 
-### User configuration
+### Migrating from Stow
 
-Both flakes install GNU Stow. Run [`./link.sh --simulate`](link.sh) from the repository root without `sudo`. Back up any conflicting files and move them out of the way. On Linux, the [theme script](scripts/.config/scripts/rice-theme.sh) also overwrites GTK and Qt settings at login.
+Run this once from `~/.dotfiles` in Zsh or Bash without `sudo`. Check the list of links. Back up local files inside Stow-managed directories, especially `~/.local/bin`.
 
-Run `./link.sh`, then log out and back in. For future rebuilds, use the [Zsh shortcuts](zsh/.zshaliases). On NixOS, `nrs` uses `hostname -s`. On macOS, `drs` uses `scutil --get LocalHostName` (`MacBookAir` or `MacBook-Air-kartavkun`).
+```sh
+apps=(nvim kitty tmux zsh scripts)
+case "$(uname -s)" in
+  Linux)  apps+=(hypr quickshell sunshine systemd) ;;
+  Darwin) apps+=(zsh-darwin sketchybar skhd yabai) ;;
+esac
+stow --simulate --verbose --delete --no-folding -t "$HOME" "${apps[@]}"
+```
+
+If the list looks right, remove the links and return to the `switch` command for your system.
+
+```sh
+stow --delete --no-folding -t "$HOME" "${apps[@]}"
+```
+
+### After installation
+
+Log out and back in. Edit the checkout and apply changes with [`nrs` on NixOS or `drs` on macOS](zsh/.zshaliases). Neovim and `sunshine.conf` link directly to the checkout so the apps can write changes. Rolling back a generation leaves those files unchanged.
+
+Home Manager leaves local Sunshine data in place. On Linux, the [theme script](scripts/.config/scripts/rice-theme.sh) overwrites GTK and Qt settings at login.

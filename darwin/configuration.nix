@@ -1,4 +1,15 @@
+{ config, inputs, ... }:
+
 {
+  imports = [ inputs.home-manager.darwinModules.home-manager ];
+
+  users.users.${config.system.primaryUser}.home = "/Users/${config.system.primaryUser}";
+  home-manager = {
+    useGlobalPkgs = true;
+    useUserPackages = true;
+    users.${config.system.primaryUser} = import ../home.nix;
+  };
+
   nix.settings = {
     experimental-features = [
       "nix-command"

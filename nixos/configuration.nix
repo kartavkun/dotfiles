@@ -1,6 +1,14 @@
-{ pkgs, ... }:
+{ inputs, ... }:
 
 {
+  imports = [ inputs.home-manager.nixosModules.home-manager ];
+
+  home-manager = {
+    useGlobalPkgs = true;
+    useUserPackages = true;
+    users.kartavkun = import ../home.nix;
+  };
+
   networking.networkmanager.enable = true;
 
   programs.git = {
@@ -15,7 +23,6 @@
     };
   };
   programs.zsh.enable = true;
-  environment.systemPackages = [ pkgs.stow ];
 
   nix.settings = {
     extra-experimental-features = [
