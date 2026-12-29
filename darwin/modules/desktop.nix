@@ -34,7 +34,6 @@
 
   environment.systemPackages = with pkgs; [
     alacritty
-    kitty
     localsend
     moonlight-qt
     prismlauncher

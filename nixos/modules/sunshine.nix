@@ -1,8 +1,4 @@
-{ pkgs, ... }:
-
 {
-  environment.systemPackages = [ pkgs.sunshine ];
-
   # Streaming ports for Moonlight.
   networking.firewall.allowedTCPPorts = [
     47984

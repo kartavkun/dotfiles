@@ -4,7 +4,6 @@
   imports = [
     ../../configuration.nix
     ../../hardware/apple-silicon-support
-    ../../modules/cli.nix
     ../../modules/desktop.nix
     ../../modules/flclashx.nix
     ../../modules/spotify.nix
@@ -32,7 +31,6 @@
       "networkmanager"
     ];
     shell = pkgs.zsh;
-    packages = [ pkgs.tree ];
   };
 
   environment.systemPackages = [

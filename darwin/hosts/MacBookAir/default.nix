@@ -1,7 +1,6 @@
 {
   imports = [
     ../../configuration.nix
-    ../../modules/cli.nix
     ../../modules/defaults.nix
     ../../modules/desktop.nix
     ../../modules/homebrew.nix

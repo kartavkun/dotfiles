@@ -1,8 +1,5 @@
 { pkgs, ... }:
 
-let
-  sbarLua = pkgs.callPackage ../packages/sbarlua.nix { };
-in
 {
   services.yabai = {
     enable = true;
@@ -22,20 +19,26 @@ in
             '([[NSProcessInfo processInfo] operatingSystemVersion].majorVersion == 27)'
       '';
     });
+    config = {
+      layout = "bsp";
+      mouse_follows_focus = "on";
+      focus_follows_mouse = "autoraise";
+      mouse_modifier = "cmd";
+      mouse_action1 = "move";
+      mouse_action2 = "resize";
+      top_padding = 50;
+      bottom_padding = 8;
+      left_padding = 8;
+      right_padding = 8;
+      window_gap = 8;
+      window_shadow = "off";
+    };
+    extraConfig = ''
+      sudo yabai --load-sa
+      yabai -m signal --add event=dock_did_restart action="sudo yabai --load-sa"
+      for event in space_changed display_changed; do
+        yabai -m signal --add event="$event" action='yabai -m window --focus $(yabai -m query --windows --space | jq .[0].id)'
+      done
+    '';
   };
-  services.skhd.enable = true;
-  services.sketchybar.enable = true;
-
-  launchd.user.agents.sketchybar.serviceConfig.EnvironmentVariables.LUA_CPATH =
-    "${sbarLua}/lib/lua/${pkgs.lua.luaversion}/?.so;;";
-
-  environment.etc."paths.sketchybar".text = ''
-    /run/current-system/sw/bin
-    /opt/homebrew/bin
-    /opt/homebrew/sbin
-    /usr/bin
-    /bin
-    /usr/sbin
-    /sbin
-  '';
 }

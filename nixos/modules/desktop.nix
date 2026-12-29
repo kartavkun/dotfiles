@@ -105,23 +105,18 @@ in
     blueman
     (chromium.override { enableWideVine = true; })
     cliphist
-    hyprpaper
     hyprpolkitagent
     (inputs.hypr-screenshot-pkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.callPackage
       ../packages/hyprscreenshot.nix
       { }
     )
-    hyprlock
-    hypridle
     jq
-    kitty
     libnotify
     mpv
     nemo
     pamixer
     pavucontrol
     playerctl
-    quickshell
     telegram-desktop
     wl-clipboard
     yt-dlp

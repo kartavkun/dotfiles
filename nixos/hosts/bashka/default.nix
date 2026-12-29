@@ -3,7 +3,6 @@
 {
   imports = [
     ../../configuration.nix
-    ../../modules/cli.nix
     ../../modules/desktop.nix
     ../../modules/flclashx.nix
     ../../modules/spotify.nix
@@ -36,7 +35,6 @@
       "networkmanager"
     ];
     shell = pkgs.zsh;
-    packages = [ pkgs.tree ];
   };
 
   programs.throne.enable = true;

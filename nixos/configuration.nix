@@ -4,24 +4,15 @@
   imports = [ inputs.home-manager.nixosModules.home-manager ];
 
   home-manager = {
+    extraSpecialArgs = { inherit inputs; };
     useGlobalPkgs = true;
     useUserPackages = true;
-    users.kartavkun = import ../home.nix;
+    users.kartavkun = import ../home;
   };
 
   networking.networkmanager.enable = true;
 
-  programs.git = {
-    enable = true;
-    lfs.enable = true; # Optional: enable Git LFS
-
-    config = {
-      user = {
-        name = "kartavkun";
-        email = "nikitarobezhko@yandex.ru";
-      };
-    };
-  };
+  programs.git.enable = true;
   programs.zsh.enable = true;
 
   nix.settings = {

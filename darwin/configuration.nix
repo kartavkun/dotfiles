@@ -1,13 +1,20 @@
-{ config, inputs, ... }:
+{
+  config,
+  inputs,
+  pkgs,
+  fallbackPkgs,
+  ...
+}:
 
 {
   imports = [ inputs.home-manager.darwinModules.home-manager ];
 
   users.users.${config.system.primaryUser}.home = "/Users/${config.system.primaryUser}";
   home-manager = {
+    extraSpecialArgs = { inherit inputs fallbackPkgs; };
     useGlobalPkgs = true;
     useUserPackages = true;
-    users.${config.system.primaryUser} = import ../home.nix;
+    users.${config.system.primaryUser} = import ../home;
   };
 
   nix.settings = {
@@ -23,6 +30,12 @@
     ];
   };
 
+  # Used by system rebuilds, yabai and App Store activation.
+  environment.systemPackages = with pkgs; [
+    git
+    jq
+    mas
+  ];
   programs.zsh.enable = true;
   nixpkgs.config.allowUnfree = true;
 }

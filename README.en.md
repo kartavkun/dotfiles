@@ -20,7 +20,7 @@ Press `Super+R` or `Alt+Space` to open the [launcher](screenshots/launcher.png).
 |:---:|:---:|:---:|
 | ![Application launcher](screenshots/apps.png) | ![File and folder search](screenshots/files.png) | ![Clipboard history with thumbnails](screenshots/clipboard.png) |
 
-[Quickshell](quickshell/.config/quickshell) shows Codex and Claude usage limits, a calendar and [notifications](screenshots/notification.png). Sign in to each CLI to see its limits.
+[Quickshell](config/quickshell) shows Codex and Claude usage limits, a calendar and [notifications](screenshots/notification.png). Sign in to each CLI to see its limits.
 
 <p align="center">
   <img src="screenshots/codex.png" width="36%" alt="Remaining five-hour and weekly Codex allowances">
@@ -28,19 +28,21 @@ Press `Super+R` or `Alt+Space` to open the [launcher](screenshots/launcher.png).
   <img src="screenshots/calendar.png" width="24%" alt="Calendar in the Quickshell bar">
 </p>
 
-The [theme](scripts/.config/scripts/rice-theme.sh) switches to Monokai Pro Light Sun at 07:00 and Monokai Classic at 19:00 local time.
+The [theme](scripts/rice-theme.sh) switches to Monokai Pro Light Sun at 07:00 and Monokai Classic at 19:00 local time.
 
 - `Super+Enter` opens Kitty, `Super+F` opens Zen and `Super+T` opens Nemo.
 - `Alt+Shift+1/2/3` captures a monitor, a region or the active window.
-- `Super+I` toggles a [virtual iPad display](scripts/.local/bin/toggle-ipad) for Sunshine and Moonlight.
+- `Super+I` toggles a [virtual iPad display](scripts/toggle-ipad) for Sunshine and Moonlight.
 
-[All Hyprland shortcuts](hypr/.config/hypr/hyprcfgs/keybinds.lua) · [Monitor layouts](hypr/.config/hypr/hyprcfgs/hosts) · [macOS shortcuts](skhd/.config/skhd/skhdrc)
+[All Hyprland shortcuts](config/hypr/keybinds.lua) · [Monitor layouts](config/hypr/hosts) · [macOS shortcuts](home/darwin/skhd.nix)
 
 ## macOS
 
 ![macOS desktop with yabai, skhd and SketchyBar](macos-demo.png)
 
 ## Setup
+
+Already using Stow? Follow [the migration instructions](#migrating-from-stow) on the old branch first. For a fresh install, use a checkout containing this configuration.
 
 You’ll need Git and either NixOS with `nix-command` and `flakes` enabled or macOS with Nix. On macOS, install the Xcode Command Line Tools (`xcode-select --install`) and sign in to the App Store first.
 
@@ -49,11 +51,11 @@ git clone https://github.com/kartavkun/dotfiles.git ~/.dotfiles
 cd ~/.dotfiles
 ```
 
-[Home Manager](home.nix) applies the user configuration during the system switch. Keep the checkout at `~/.dotfiles`. Both flakes read files from the Git root, so use `git add` for new configuration files before rebuilding. A `path:` prefix would hide the shared `home.nix`.
+[Home Manager](home/default.nix) applies the user configuration during the system switch. Keep the checkout at `~/.dotfiles`. Both flakes read files from the Git root, so use `git add` for new configuration files before rebuilding. A `path:` prefix would hide the shared `home/default.nix`.
 
 ### [NixOS](nixos/flake.nix)
 
-Replace `hardware-configuration.nix` in the chosen [host directory](nixos/hosts) with your own file from `/etc/nixos`. Check the bootloader, `system.stateVersion` and the [extra mounts](nixos/hosts/bashka/filesystems.nix) on `bashka`. Replace `kartavkun` in the user account, [Home Manager](nixos/configuration.nix), [Nixcord](nixos/modules/desktop.nix) and [FlClashX](nixos/modules/flclashx.nix) settings, and update the [Git identity](nixos/configuration.nix).
+Replace `hardware-configuration.nix` in the chosen [host directory](nixos/hosts) with your own file from `/etc/nixos`. Check the bootloader, `system.stateVersion` and the [extra mounts](nixos/hosts/bashka/filesystems.nix) on `bashka`. Replace `kartavkun` in the user account, [Home Manager](nixos/configuration.nix), [Nixcord](nixos/modules/desktop.nix) and [FlClashX](nixos/modules/flclashx.nix) settings, and update the [Git identity](home/common/git.nix).
 
 `raptiloide` needs an Asahi boot partition with vendor firmware. At startup, [remember-boot-os](nixos/hosts/raptiloide/remember-boot-os.nix) sets `UEFI boot` as the default boot volume. The [keyboard patch](nixos/hosts/raptiloide/keyboard.nix) maps left Option to Super, both Command keys to Alt and Fn to a second Ctrl.
 
@@ -64,13 +66,8 @@ Use `host=bashka` on the desktop or `host=raptiloide` on the MacBook.
 ```sh
 host=bashka
 flake="$HOME/.dotfiles/nixos#$host"
-nixos-rebuild build --no-link --flake "$flake"
-```
-
-If migrating from Stow, [unlink the old files](#migrating-from-stow) after a successful build and before the first `switch`.
-
-```sh
-sudo nixos-rebuild switch --flake "$flake"
+nixos-rebuild build --no-link --flake "$flake" &&
+  sudo nixos-rebuild switch --flake "$flake"
 ```
 
 ### [macOS](darwin/flake.nix)
@@ -80,22 +77,18 @@ Set [`system.primaryUser`](darwin/hosts/MacBookAir/default.nix) to your account 
 ```sh
 flake="$HOME/.dotfiles/darwin"
 system=$(nix --extra-experimental-features 'nix-command flakes' build \
-  --no-link --print-out-paths "$flake#darwinConfigurations.MacBookAir.system")
+  --no-link --print-out-paths "$flake#darwinConfigurations.MacBookAir.system") &&
+  sudo "$system/sw/bin/darwin-rebuild" switch --flake "$flake#MacBookAir"
 ```
-
-If migrating from Stow, [unlink the old files](#migrating-from-stow) after a successful build and before the first `switch`.
-
-```sh
-sudo "$system/sw/bin/darwin-rebuild" switch --flake "$flake#MacBookAir"
-```
-
-On macOS, install Oh My Zsh and the plugins listed in [`.zshrc`](zsh/.zshrc) separately if you want the prompt and suggestions.
 
 ### Migrating from Stow
 
-Run this once from `~/.dotfiles` in Zsh or Bash without `sudo`. Check the list of links. Back up local files inside Stow-managed directories, especially `~/.local/bin`.
+Run this from `~/.dotfiles` **before switching branches**, while the old directories are present. Use Zsh or Bash and Stow from your current generation. Save changes and back up local files inside Stow directories, especially `~/.local/bin`, `~/.config/nvim` and `~/.config/sunshine`. Check that the local `home-manager` branch is available.
 
 ```sh
+cd ~/.dotfiles
+git status --short
+git branch --list home-manager
 apps=(nvim kitty tmux zsh scripts)
 case "$(uname -s)" in
   Linux)  apps+=(hypr quickshell sunshine systemd) ;;
@@ -104,14 +97,19 @@ esac
 stow --simulate --verbose --delete --no-folding -t "$HOME" "${apps[@]}"
 ```
 
-If the list looks right, remove the links and return to the `switch` command for your system.
+If the link list is correct and your working tree is clean, unlink without `sudo`. Keep this shell open until installation finishes.
 
 ```sh
-stow --delete --no-folding -t "$HOME" "${apps[@]}"
+stow --delete --no-folding -t "$HOME" "${apps[@]}" &&
+  git switch home-manager
 ```
 
-### After installation
+Check for existing files at the new destinations, including `~/.zprofile`, `~/.zshenv` and `~/.config/git/config`. Save the originals and merge any settings you need into Nix. Follow the build and switch commands above for your system. To restore Stow before activation, return to your original branch and run `./link.sh`.
 
-Log out and back in. Edit the checkout and apply changes with [`nrs` on NixOS or `drs` on macOS](zsh/.zshaliases). Neovim and `sunshine.conf` link directly to the checkout so the apps can write changes. Rolling back a generation leaves those files unchanged.
+### User configuration
 
-Home Manager leaves local Sunshine data in place. On Linux, the [theme script](scripts/.config/scripts/rice-theme.sh) overwrites GTK and Qt settings at login.
+[Shared modules](home/common) manage the terminal, editor, Git and CLI. [Linux](home/linux) and [macOS](home/darwin) share a [color palette](home/theme.nix). Quickshell starts with Hyprland. Waybar is available on demand. Start `virtual-cables.service` manually since it changes audio routing.
+
+To check your native profile without activation, run `bash tests/home.sh raptiloide`, `bash tests/home.sh bashka` or `bash tests/home.sh MacBookAir`. Log out and back in after installation. Apply changes with [`nrs` or `drs`](home/common/zsh.nix).
+
+Neovim uses the [working tree](config/nvim) so `vim.pack` can update its lock file. Home Manager creates a missing `sunshine.conf` with `output_name = ipad`. Later edits and Sunshine data stay local. These files are outside generation rollbacks. The [theme script](scripts/rice-theme.sh) overwrites GTK and Qt settings on login and theme changes.

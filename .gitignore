@@ -1,5 +1,2 @@
 nvim.log
 *.example-backup
-/sunshine/.config/sunshine/*
-!/sunshine/.config/sunshine/sunshine.conf
-/systemd/.config/systemd/user/tray.target
