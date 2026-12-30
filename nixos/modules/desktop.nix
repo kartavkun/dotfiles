@@ -15,7 +15,10 @@ let
 
     cargoHash = "sha256-pfpM3rpA7fdjUnRjNGUnqqbpQ8KRgCE1PJg5Y1A2YiQ=";
     nativeBuildInputs = [ pkgs.pkg-config ];
-    buildInputs = [ pkgs.dbus pkgs.bluez ];
+    buildInputs = [
+      pkgs.dbus
+      pkgs.bluez
+    ];
 
     # BlueZ may lack BLE advertisement monitoring while connected battery reports still work.
     postPatch = ''
@@ -84,6 +87,8 @@ in
       extraPkgs = pkgs: [ pkgs.libepoxy ];
     };
   };
+
+  programs.gpu-screen-recorder.enable = true;
 
   programs.nixcord = {
     enable = true;

@@ -10,6 +10,7 @@
     ../../modules/sunshine.nix
     ../../modules/zen-browser.nix
     ../../modules/zapret.nix
+    ../../modules/audio-fix.nix
     ./hardware-configuration.nix
     ./filesystems.nix
   ];
